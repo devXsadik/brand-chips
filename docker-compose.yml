@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cruncho
+      POSTGRES_PASSWORD: cruncho
+      POSTGRES_DB: cruncho
+    ports:
+      - "5432:5432"
+    volumes:
+      - cruncho-db:/var/lib/postgresql/data
+volumes:
+  cruncho-db:

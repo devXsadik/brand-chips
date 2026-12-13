@@ -1,0 +1,48 @@
+'use client';
+import { useState, type FormEvent } from 'react';
+import { ArrowRight, Check } from 'lucide-react';
+
+export default function NewsletterForm() {
+  const [email, setEmail] = useState('');
+  const [status, setStatus] = useState<'idle' | 'error' | 'done'>('idle');
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setStatus('error');
+    // Phase 3: POST to an API route / mailing provider. Nothing is sent yet.
+    setStatus('done');
+    setEmail('');
+  };
+
+  return (
+    <form onSubmit={submit} noValidate className="w-full">
+      <label htmlFor="newsletter-email" className="sr-only">
+        Get new flavours first
+      </label>
+      <div className="flex h-14 items-center rounded-full border border-white/15 bg-white/[0.05] p-1.5 pl-6 transition-colors focus-within:border-white/50">
+        <input
+          id="newsletter-email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (status !== 'idle') setStatus('idle');
+          }}
+          aria-invalid={status === 'error'}
+          aria-describedby="newsletter-msg"
+          className="min-w-0 flex-1 bg-transparent text-[15px] text-white placeholder:text-white/35 focus:outline-none"
+        />
+        <button type="submit" aria-label="Subscribe" className="flex h-full shrink-0 items-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-transform hover:scale-[1.03]">
+          <span className="hidden sm:inline">{status === 'done' ? 'Subscribed' : 'Subscribe'}</span>
+          {status === 'done' ? <Check size={16} /> : <ArrowRight size={16} />}
+        </button>
+      </div>
+      <p id="newsletter-msg" role="status" className="mt-2 min-h-5 text-xs text-white/60">
+        {status === 'error' && 'Please enter a valid email address.'}
+        {status === 'done' && 'Thanks! You are on the list.'}
+      </p>
+    </form>
+  );
+}

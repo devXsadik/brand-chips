@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+enum OrderStatus {
+  PENDING   // created, waiting for payment
+  PAID      // payment validated with SSLCommerz
+  SHIPPED
+  DELIVERED
+  CANCELLED // payment failed or cancelled
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+}
+
+model Flavour {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  name        String
+  shortName   String
+  tagline     String
+  description String
+  packetImage String   @default("")
+  chipImage   String   @default("")
+  bgFrom      String
+  bgTo        String
+  ring        String
+  accent      String
+  textColor   String   @default("#FFFFFF")
+  seasoning   String   @default("#FFFFFF")
+  price       Int // BDT, whole taka
+  weight      String
+  spiceLevel  Int      @default(0)
+  ingredients String[]
+  stock       Int      @default(0)
+  active      Boolean  @default(true)
+  bestseller  Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orderItems OrderItem[]
+
+  @@index([active, sortOrder])
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  tranId        String      @unique // our transaction id sent to SSLCommerz
+  status        OrderStatus @default(PENDING)
+  customerName  String
+  phone         String
+  email         String
+  address       String
+  city          String
+  note          String?
+  subtotal      Int
+  deliveryFee   Int
+  total         Int
+  // Payment details from SSLCommerz validation
+  valId         String?
+  bankTranId    String?
+  cardType      String?
+  paidAt        DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  items OrderItem[]
+
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  flavourId Int
+  name      String // snapshot at order time
+  unitPrice Int // snapshot, BDT
+  quantity  Int
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  flavour Flavour @relation(fields: [flavourId], references: [id], onDelete: Restrict)
+}

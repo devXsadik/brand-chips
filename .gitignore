@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+.env*
+*.tsbuildinfo
+.DS_Store
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+!.env.example
+
+# Admin uploads (local dev)
+/uploads/
+/.next-verify/
