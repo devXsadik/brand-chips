@@ -6,11 +6,12 @@ import { formatBDT } from '@/lib/format';
 import { useUI } from '@/store/ui';
 import { ButtonLink } from './Button';
 import CartLines, { useCartLines } from './CartLines';
+import { OfferNudge } from './OrderTotals';
 
 export default function CartDrawer() {
   const open = useUI((s) => s.cartOpen);
   const close = useUI((s) => s.closeCart);
-  const { lines, subtotal, count } = useCartLines();
+  const { lines, count, quote: q } = useCartLines();
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -78,11 +79,14 @@ export default function CartDrawer() {
                   <CartLines lines={lines} onNavigate={close} />
                 </div>
                 <footer className="border-t border-white/10 px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-4">
+                  <OfferNudge q={q} className="mb-4" />
                   <div className="flex items-center justify-between">
-                    <span className="text-white/70">Subtotal</span>
-                    <span className="font-display text-2xl tabular-nums">{formatBDT(subtotal)}</span>
+                    <span className="text-white/70">{q.discount > 0 ? 'Subtotal after discount' : 'Subtotal'}</span>
+                    <span className="font-display text-2xl tabular-nums">{formatBDT(q.subtotal - q.discount)}</span>
                   </div>
-                  <p className="mt-1 text-xs text-white/50">Delivery is calculated at checkout.</p>
+                  <p className="mt-1 text-xs text-white/50">
+                    {q.delivery === 0 ? 'Free delivery on this order.' : 'Delivery is added at checkout.'} Cash on delivery available.
+                  </p>
                   <ButtonLink href="/checkout" onClick={close} size="lg" className="mt-4 w-full">
                     Checkout
                   </ButtonLink>

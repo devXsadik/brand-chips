@@ -30,6 +30,7 @@ async function main() {
         weight: f.weight,
         spiceLevel: f.spiceLevel,
         ingredients: f.ingredients,
+        allergens: f.allergens ?? [],
         stock: SAMPLE_STOCK[i] ?? 100,
         active: true,
         bestseller: !!f.bestseller,
@@ -42,16 +43,26 @@ async function main() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
   if (!email || !password || password.length < 10) {
-    console.warn('Skipping admin user: set ADMIN_EMAIL and an ADMIN_PASSWORD of 10+ characters in .env');
-    return;
+    console.warn('Skipping .env admin user: set ADMIN_EMAIL and an ADMIN_PASSWORD of 10+ characters in .env');
+  } else {
+    const existing = await prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      console.log(`Admin ${email} already exists (password unchanged).`);
+    } else {
+      await prisma.user.create({ data: { email, name: 'Admin', role: 'ADMIN', passwordHash: await bcrypt.hash(password, 12) } });
+      console.log(`Created admin ${email}. Password: see ADMIN_PASSWORD in .env`);
+    }
   }
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) {
-    console.log(`Admin ${email} already exists (password unchanged).`);
-    return;
-  }
-  await prisma.user.create({ data: { email, name: 'Admin', role: 'ADMIN', passwordHash: await bcrypt.hash(password, 12) } });
-  console.log(`Created admin ${email}. Password: see ADMIN_PASSWORD in .env`);
+
+  // Always refresh the fixed demo account used by the login-page "Demo login" button.
+  const { DEMO_ADMIN } = await import('../lib/demo-admin');
+  const demoHash = await bcrypt.hash(DEMO_ADMIN.password, 12);
+  await prisma.user.upsert({
+    where: { email: DEMO_ADMIN.email },
+    update: { passwordHash: demoHash, role: 'ADMIN', name: 'Demo Admin' },
+    create: { email: DEMO_ADMIN.email, name: 'Demo Admin', role: 'ADMIN', passwordHash: demoHash },
+  });
+  console.log(`Demo admin ready: ${DEMO_ADMIN.email} / ${DEMO_ADMIN.password}`);
 }
 
 main()

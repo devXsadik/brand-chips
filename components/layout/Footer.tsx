@@ -12,9 +12,10 @@ const COMPANY = [
   { label: 'Our story', href: '/#story' },
   { label: 'All flavours', href: '/#flavours' },
   { label: 'Your bag', href: '/cart' },
-  { label: 'Checkout', href: '/checkout' },
+  { label: 'Track your order', href: '/track' },
+  { label: 'FAQ', href: '/#faq' },
 ];
-const PAYMENTS = ['bKash', 'Nagad', 'Rocket', 'Visa', 'Mastercard'];
+const PAYMENTS = ['Cash on delivery', 'bKash', 'Nagad', 'Rocket', 'Visa', 'Mastercard'];
 
 function Heading({ children }: { children: React.ReactNode }) {
   return <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-white/45">{children}</p>;

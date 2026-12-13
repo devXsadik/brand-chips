@@ -7,6 +7,8 @@ import { usePathname } from 'next/navigation';
 import { useCartCount } from '@/store/cart';
 import { useUI } from '@/store/ui';
 import { cn } from '@/lib/text';
+import { gsap } from '@/lib/gsap';
+import { CART_BUMP, type CartBumpDetail } from '@/lib/cartFx';
 import Logo from './Logo';
 import MobileMenu from './MobileMenu';
 import { NAV_LINKS } from './nav-links';
@@ -36,6 +38,7 @@ export default function Navbar() {
       ['home', 'Home'],
       ['flavours', 'Flavours'],
       ['story', 'Story'],
+      ['faq', 'FAQ'],
       ['contact', 'Contact'],
     ];
     const io = new IntersectionObserver(
@@ -66,6 +69,39 @@ export default function Navbar() {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Add-to-cart feedback: come back into view, bounce the bag, pop the badge, announce it.
+  const bagRef = useRef<HTMLButtonElement>(null);
+  const [badgeKey, setBadgeKey] = useState(0);
+  const [announce, setAnnounce] = useState('');
+  useEffect(() => {
+    const showNav = () => setHidden(false);
+    const onBump = (e: Event) => {
+      const { name, qty } = (e as CustomEvent<CartBumpDetail>).detail;
+      setHidden(false);
+      setBadgeKey((k) => k + 1);
+      setAnnounce(`${qty > 1 ? `${qty} × ` : ''}${name} added to your bag.`);
+      if (bagRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.fromTo(
+          bagRef.current,
+          { scale: 1, rotation: 0 },
+          {
+            keyframes: [
+              { scale: 1.28, rotation: -12, duration: 0.14, ease: 'power2.out' },
+              { scale: 0.92, rotation: 8, duration: 0.14, ease: 'power2.inOut' },
+              { scale: 1, rotation: 0, duration: 0.35, ease: 'elastic.out(1, 0.4)' },
+            ],
+          },
+        );
+      }
+    };
+    window.addEventListener('cruncho:show-nav', showNav);
+    window.addEventListener(CART_BUMP, onBump);
+    return () => {
+      window.removeEventListener('cruncho:show-nav', showNav);
+      window.removeEventListener(CART_BUMP, onBump);
+    };
   }, []);
 
   const show = !hidden || menuOpen || cartOpen;
@@ -128,18 +164,29 @@ export default function Navbar() {
 
             <div className="flex items-center gap-1 md:gap-2">
               <button
+                ref={bagRef}
                 type="button"
+                data-cart-target
                 onClick={openCart}
                 aria-label={`Open cart, ${count} item${count === 1 ? '' : 's'}`}
                 className="relative grid size-11 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <ShoppingBag size={19} strokeWidth={1.75} />
                 {count > 0 && (
-                  <span className="absolute right-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-on-accent">
+                  <span
+                    key={badgeKey}
+                    className={cn(
+                      'absolute right-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-on-accent',
+                      badgeKey > 0 && 'badge-pop',
+                    )}
+                  >
                     {count}
                   </span>
                 )}
               </button>
+              <p className="sr-only" role="status" aria-live="polite">
+                {announce}
+              </p>
               <Link
                 href="/#shop"
                 className="group hidden h-11 items-center gap-1.5 rounded-full bg-white pl-5 pr-4 text-[13px] font-semibold text-neutral-900 shadow-[0_8px_24px_-10px_rgba(0,0,0,.5)] transition-colors duration-300 hover:bg-accent hover:text-on-accent md:inline-flex"

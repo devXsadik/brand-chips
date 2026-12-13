@@ -18,6 +18,7 @@ export function toFlavour(f: DbFlavour): Flavour {
     weight: f.weight,
     spiceLevel: Math.max(0, Math.min(3, f.spiceLevel)) as SpiceLevel,
     ingredients: f.ingredients,
+    allergens: f.allergens,
     inStock: f.active && f.stock > 0,
     bestseller: f.bestseller,
   };

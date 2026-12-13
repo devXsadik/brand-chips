@@ -72,7 +72,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: { sta
                 <td className="px-5 py-3 text-white/70">{o._count.items}</td>
                 <td className="px-5 py-3 text-right tabular-nums">{formatBDT(o.total)}</td>
                 <td className="px-5 py-3">
-                  <StatusBadge status={o.status} />
+                  <StatusBadge status={o.status} cod={o.paymentMethod === 'COD'} />
                 </td>
               </tr>
             ))}

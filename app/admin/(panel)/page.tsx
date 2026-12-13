@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AlertTriangle } from 'lucide-react';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { formatBDT } from '@/lib/format';
 import { formatDate } from '@/lib/datetime';
@@ -7,22 +8,33 @@ import { LOW_STOCK_THRESHOLD } from '@/lib/pricing';
 import PageHeader from '@/components/admin/PageHeader';
 import StatusBadge from '@/components/admin/StatusBadge';
 
-const PAID = ['PAID', 'SHIPPED', 'DELIVERED'] as const;
+// Money actually received: online orders once paid, cash orders once delivered (cash collected).
+const RECEIVED: Prisma.OrderWhereInput = {
+  OR: [
+    { paymentMethod: 'ONLINE', status: { in: ['PAID', 'SHIPPED', 'DELIVERED'] } },
+    { paymentMethod: 'COD', status: 'DELIVERED' },
+  ],
+};
+
+// Paid online or COD confirmed — waiting for dispatch.
+const READY_TO_SHIP: Prisma.OrderWhereInput = {
+  status: { in: ['PAID', 'CONFIRMED'] },
+};
 
 export default async function Dashboard() {
   const [totalOrders, paidAgg, pending, toShip, lowStock, recent] = await Promise.all([
     prisma.order.count(),
-    prisma.order.aggregate({ where: { status: { in: [...PAID] } }, _sum: { total: true }, _count: true }),
+    prisma.order.aggregate({ where: RECEIVED, _sum: { total: true }, _count: true }),
     prisma.order.count({ where: { status: 'PENDING' } }),
-    prisma.order.count({ where: { status: 'PAID' } }),
+    prisma.order.count({ where: READY_TO_SHIP }),
     prisma.flavour.findMany({ where: { active: true, stock: { lt: LOW_STOCK_THRESHOLD } }, orderBy: { stock: 'asc' } }),
     prisma.order.findMany({ orderBy: { createdAt: 'desc' }, take: 6 }),
   ]);
 
   const cards = [
     { label: 'Total orders', value: totalOrders.toLocaleString() },
-    { label: 'Revenue (paid)', value: formatBDT(paidAgg._sum.total ?? 0), hint: `${paidAgg._count} paid orders` },
-    { label: 'Ready to ship', value: toShip.toLocaleString(), hint: 'Paid, not shipped yet' },
+    { label: 'Revenue received', value: formatBDT(paidAgg._sum.total ?? 0), hint: `${paidAgg._count} orders paid or cash collected` },
+    { label: 'Ready to ship', value: toShip.toLocaleString(), hint: 'Paid or cash on delivery, not shipped' },
     { label: 'Awaiting payment', value: pending.toLocaleString() },
   ];
 
@@ -88,7 +100,7 @@ export default async function Dashboard() {
                     </span>
                     <span className="flex items-center gap-3">
                       <span className="tabular-nums">{formatBDT(o.total)}</span>
-                      <StatusBadge status={o.status} />
+                      <StatusBadge status={o.status} cod={o.paymentMethod === 'COD'} />
                     </span>
                   </Link>
                 </li>

@@ -4,6 +4,7 @@ import { Trash2 } from 'lucide-react';
 import type { Flavour } from '@/data/flavours';
 import { useFlavours } from '@/components/FlavoursProvider';
 import { formatBDT } from '@/lib/format';
+import { quote } from '@/lib/pricing';
 import { useCart } from '@/store/cart';
 import PacketArt from './PacketArt';
 import QuantitySelector from './QuantitySelector';
@@ -19,7 +20,7 @@ export function useCartLines() {
   });
   const subtotal = lines.reduce((n, l) => n + l.total, 0);
   const count = lines.reduce((n, l) => n + l.qty, 0);
-  return { lines, subtotal, count };
+  return { lines, subtotal, count, quote: quote(subtotal, count) };
 }
 
 export default function CartLines({ lines, onNavigate }: { lines: CartLine[]; onNavigate?: () => void }) {

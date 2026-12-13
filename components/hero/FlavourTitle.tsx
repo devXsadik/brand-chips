@@ -1,20 +1,18 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ShoppingBag } from 'lucide-react';
+import { ArrowRight, Check, ShoppingBag } from 'lucide-react';
 import type { Flavour } from '@/data/flavours';
 import { gsap, useIsoLayoutEffect } from '@/lib/gsap';
 import { splitTitle } from '@/lib/text';
 import { formatBDT } from '@/lib/format';
-import { useCart } from '@/store/cart';
-import { useUI } from '@/store/ui';
+import { useAddToCart } from '@/hooks/useAddToCart';
 
 const SPICE = ['Not spicy', 'Mild', 'Hot', 'Extra hot'];
 
 export default function FlavourTitle({ flavour, reduced }: { flavour: Flavour; reduced: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const add = useCart((s) => s.add);
-  const openCart = useUI((s) => s.openCart);
+  const { added, addToCart } = useAddToCart();
   const [shown, setShown] = useState(flavour);
   const [run, setRun] = useState(0);
   const outTl = useRef<gsap.core.Timeline | null>(null);
@@ -120,13 +118,12 @@ export default function FlavourTitle({ flavour, reduced }: { flavour: Flavour; r
           type="button"
           aria-label={`Add ${shown.name} to cart, ${formatBDT(shown.price)}`}
           onClick={() => {
-            add(shown.id);
-            openCart();
+            addToCart(shown, 1, document.querySelector('.packet[data-active="true"]'));
           }}
           className="group inline-flex h-11 items-center gap-2.5 rounded-full bg-accent pl-5 pr-1.5 text-sm font-semibold text-on-accent shadow-[0_10px_30px_-8px_rgba(0,0,0,.45)] transition-transform duration-300 hover:scale-[1.03] md:h-12 md:pl-6"
         >
-          <ShoppingBag size={16} />
-          Add to cart
+          {added ? <Check size={16} /> : <ShoppingBag size={16} />}
+          {added ? 'Added' : 'Add to cart'}
           <span className="ml-1 rounded-full bg-black/15 px-3 py-1.5 text-[13px] tabular-nums md:px-3.5">
             {formatBDT(shown.price)}
           </span>

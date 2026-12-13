@@ -2,14 +2,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ChevronRight, ShoppingBag } from 'lucide-react';
+import { Check, ChevronRight, ShoppingBag } from 'lucide-react';
 import type { Flavour } from '@/data/flavours';
 import { useBreakpoint } from '@/hooks/useMediaQuery';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { gsap } from '@/lib/gsap';
 import { formatBDT } from '@/lib/format';
-import { useCart } from '@/store/cart';
-import { useUI } from '@/store/ui';
+import { useAddToCart } from '@/hooks/useAddToCart';
 import SunburstBackground from '@/components/hero/SunburstBackground';
 import FloatingChips from '@/components/hero/FloatingChips';
 import PacketArt from '@/components/ui/PacketArt';
@@ -24,8 +23,7 @@ export default function FlavourHero({ flavour }: { flavour: Flavour }) {
   const [qty, setQty] = useState(1);
   const reduced = useReducedMotion();
   const bp = useBreakpoint();
-  const add = useCart((s) => s.add);
-  const openCart = useUI((s) => s.openCart);
+  const { added, addToCart } = useAddToCart();
   const { bgFrom, bgTo, ring, accent, text } = flavour.colors;
 
   useEffect(() => {
@@ -114,13 +112,12 @@ export default function FlavourHero({ flavour }: { flavour: Flavour }) {
               size="lg"
               disabled={!flavour.inStock}
               onClick={() => {
-                add(flavour.id, qty);
+                addToCart(flavour, qty, packetRef.current);
                 setQty(1);
-                openCart();
               }}
             >
-              <ShoppingBag size={18} aria-hidden />
-              Add to cart · {formatBDT(flavour.price * qty)}
+              {added ? <Check size={18} aria-hidden /> : <ShoppingBag size={18} aria-hidden />}
+              {added ? 'Added to your bag' : `Add to cart · ${formatBDT(flavour.price * qty)}`}
             </Button>
           </div>
         </div>

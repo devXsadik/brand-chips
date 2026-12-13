@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { AlertTriangle, Check, ShieldCheck } from 'lucide-react';
 import type { Flavour } from '@/data/flavours';
 import SpiceMeter from '@/components/ui/SpiceMeter';
 
@@ -22,6 +22,7 @@ const round = (n: number) => (n >= 10 ? Math.round(n) : Math.round(n * 10) / 10)
 export default function FlavourDetails({ flavour }: { flavour: Flavour }) {
   const grams = parseInt(flavour.weight, 10) || 52;
   const rows = sampleNutrition(flavour);
+  const allergens = flavour.allergens ?? [];
 
   return (
     <section aria-label="Ingredients and nutrition" className="bg-[#0c0c0c] px-4 py-20 md:px-8 md:py-28">
@@ -36,6 +37,35 @@ export default function FlavourDetails({ flavour }: { flavour: Flavour }) {
               </li>
             ))}
           </ul>
+
+          <div
+            className={
+              allergens.length > 0
+                ? 'mt-8 flex gap-3 rounded-2xl border border-[#FFC233]/35 bg-[#FFC233]/10 p-4'
+                : 'mt-8 flex gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4'
+            }
+          >
+            {allergens.length > 0 ? (
+              <AlertTriangle size={20} className="mt-0.5 shrink-0 text-[#FFC233]" aria-hidden />
+            ) : (
+              <ShieldCheck size={20} className="mt-0.5 shrink-0 text-[#7CF0B5]" aria-hidden />
+            )}
+            <div className="text-sm leading-relaxed">
+              <h3 className="font-semibold text-white">
+                {allergens.length > 0 ? (
+                  <>
+                    Contains: <span className="uppercase tracking-wide">{allergens.join(', ')}</span>
+                  </>
+                ) : (
+                  'No major allergens in the recipe'
+                )}
+              </h3>
+              <p className="mt-1 text-white/60">
+                Made in a kitchen that also handles milk. If you have a severe allergy, please check with us before ordering.
+              </p>
+            </div>
+          </div>
+
           <h3 className="mt-10 font-display text-2xl uppercase">Spice meter</h3>
           <div className="mt-4 flex items-center gap-4">
             <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/10" aria-hidden>

@@ -1,6 +1,7 @@
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/ui/CartDrawer';
+import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import { FlavoursProvider } from '@/components/FlavoursProvider';
 import MotionProvider from '@/components/MotionProvider';
 import JsonLd from '@/components/seo/JsonLd';
@@ -25,6 +26,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <Navbar />
         {children}
         <Footer flavours={flavours} />
+        <WhatsAppButton />
         <CartDrawer />
       </MotionProvider>
     </FlavoursProvider>

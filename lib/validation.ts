@@ -35,6 +35,7 @@ export const flavourInput = z.object({
   weight: z.string().trim().min(1).max(12),
   spiceLevel: z.coerce.number().int().min(0).max(3),
   ingredients: z.array(z.string().trim().min(1).max(60)).max(30),
+  allergens: z.array(z.string().trim().min(1).max(40)).max(14).default([]),
   stock: z.coerce.number().int().min(0).max(1000000),
   active: z.boolean(),
   bestseller: z.boolean(),
@@ -54,22 +55,51 @@ export const customerInput = z.object({
   note: z.string().trim().max(300).optional(),
 });
 
+export const PAYMENT_METHODS = ['ONLINE', 'COD'] as const;
+export type PaymentMethodName = (typeof PAYMENT_METHODS)[number];
+
 export const orderInput = z.object({
   items: z
     .array(z.object({ flavourId: z.number().int().positive(), qty: z.number().int().min(1).max(50) }))
     .min(1, 'Your bag is empty')
     .max(20),
   customer: customerInput,
+  paymentMethod: z.enum(PAYMENT_METHODS).default('ONLINE'),
 });
 
-export const ORDER_STATUSES = ['PENDING', 'PAID', 'SHIPPED', 'DELIVERED', 'CANCELLED'] as const;
+export const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'PAID', 'SHIPPED', 'DELIVERED', 'CANCELLED'] as const;
 export type OrderStatusName = (typeof ORDER_STATUSES)[number];
 
-/** Status changes an admin may make. PAID is only ever set by a validated payment. */
-export const ALLOWED_TRANSITIONS: Record<OrderStatusName, OrderStatusName[]> = {
-  PENDING: ['CANCELLED'],
-  PAID: ['SHIPPED', 'CANCELLED'],
-  SHIPPED: ['DELIVERED'],
-  DELIVERED: [],
-  CANCELLED: [],
-};
+/**
+ * Status changes an admin may make. PAID is only ever set by a validated online payment.
+ * Cash on delivery: CONFIRMED → SHIPPED → DELIVERED (cash collected), and a shipped COD parcel the
+ * customer refused can be cancelled (its stock comes back).
+ */
+export function allowedTransitions(status: OrderStatusName, method: PaymentMethodName): OrderStatusName[] {
+  switch (status) {
+    case 'PENDING':
+      return ['CANCELLED'];
+    case 'CONFIRMED':
+      return ['SHIPPED', 'CANCELLED'];
+    case 'PAID':
+      return ['SHIPPED', 'CANCELLED'];
+    case 'SHIPPED':
+      return method === 'COD' ? ['DELIVERED', 'CANCELLED'] : ['DELIVERED'];
+    default:
+      return [];
+  }
+}
+
+/** Statuses where stock has been taken (paid online, or a COD order reserved it). */
+export const STOCK_HELD: OrderStatusName[] = ['CONFIRMED', 'PAID', 'SHIPPED', 'DELIVERED'];
+
+export const newsletterInput = z.object({ email: z.string().trim().toLowerCase().email('Please enter a valid email address.').max(160) });
+
+export const trackInput = z.object({
+  order: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^CR[A-Z0-9]{8,30}$/, 'Order numbers start with CR, e.g. CRM4X2K9AB12CD34'),
+  phone: customerInput.shape.phone,
+});

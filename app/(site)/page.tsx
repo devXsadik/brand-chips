@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import HeroCarousel from '@/components/hero/HeroCarousel';
 import FlavourGrid from '@/components/sections/FlavourGrid';
 import BrandStory from '@/components/sections/BrandStory';
-import Stats from '@/components/sections/Stats';
+import Perks from '@/components/sections/Perks';
+import FAQ from '@/components/sections/FAQ';
 import CTA from '@/components/sections/CTA';
 import { getFlavours } from '@/lib/flavours.server';
 
@@ -25,7 +26,8 @@ export default async function Home() {
       <HeroCarousel flavours={flavours} />
       <FlavourGrid flavours={flavours} />
       <BrandStory flavours={flavours} />
-      <Stats />
+      <Perks />
+      <FAQ />
       <CTA left={flavours[1 % flavours.length]} right={flavours[4 % flavours.length]} />
     </main>
   );

@@ -135,26 +135,66 @@ export default function BrandStory({ flavours }: { flavours: Flavour[] }) {
                   <PacketArt flavour={f} />
                 </div>
               ))}
-              <span className="absolute bottom-5 left-6 font-display text-xl tracking-wider text-white/90">
-                0{active + 1} <span className="text-white/50">/ 0{BLOCKS.length}</span>
-              </span>
+              <div className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-6">
+                <p className="max-w-[60%] font-display text-lg uppercase leading-tight tracking-wide text-white/90 md:text-xl" aria-hidden>
+                  {BLOCKS[active].title}
+                </p>
+                <div className="flex shrink-0 items-center gap-3" aria-hidden>
+                  <span className="font-display text-lg tabular-nums tracking-wider text-white/90">
+                    0{active + 1}
+                    <span className="text-white/45"> / 0{BLOCKS.length}</span>
+                  </span>
+                  <span className="flex gap-1.5">
+                    {BLOCKS.map((_, i) => (
+                      <span key={i} className="h-1 w-6 overflow-hidden rounded-full bg-white/25">
+                        <span className={cn('block h-full origin-left rounded-full bg-white transition-transform duration-700', i <= active ? 'scale-x-100' : 'scale-x-0')} />
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Story text */}
         <div className="px-6 pb-16 md:px-12 lg:py-[12vh]">
-          <p className="pt-12 text-xs font-semibold uppercase tracking-[0.3em] text-white/50 lg:pt-[10vh]">Our story</p>
-          <h2 id="story-title" className="sr-only">
-            The CRUNCHO story
-          </h2>
-          {BLOCKS.map((b, i) => (
-            <div key={b.title} className="story-block flex min-h-[48svh] flex-col justify-center py-10 lg:min-h-[78vh]">
-              <span className="story-num font-display text-2xl text-accent">0{i + 1}</span>
-              <h3 className="story-split mt-3 font-display text-[clamp(40px,5.5vw,80px)] uppercase leading-[0.95]">{b.title}</h3>
-              <p className="story-split mt-6 max-w-[46ch] text-base leading-relaxed text-white/75 md:text-lg">{b.body}</p>
-            </div>
-          ))}
+          <div className="pt-12 lg:pt-[10vh]">
+            <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] text-white/55">
+              <span aria-hidden className="h-px w-8 bg-accent" />
+              Our story
+            </p>
+            <h2 id="story-title" className="mt-5 font-display text-[clamp(44px,5vw,76px)] uppercase leading-[0.92]">
+              Made loud,
+              <br />
+              <span className="text-white/40">bag by bag.</span>
+            </h2>
+            <p className="mt-5 max-w-[42ch] text-base leading-relaxed text-white/60">
+              From a family kitchen to seven bold flavours: here is how every CRUNCHO bag gets made.
+            </p>
+          </div>
+          <ol className="relative mt-4 lg:ml-1 lg:border-l lg:border-white/10">
+            {BLOCKS.map((b, i) => (
+              <li
+                key={b.title}
+                className={cn(
+                  'story-block relative flex min-h-[48svh] flex-col justify-center py-10 transition-opacity duration-500 lg:min-h-[70vh] lg:pl-12',
+                  active === i ? 'lg:opacity-100' : 'lg:opacity-35',
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    'absolute -left-[5px] top-1/2 hidden h-[9px] w-[9px] -translate-y-1/2 rounded-full transition-[background-color,box-shadow] duration-500 lg:block',
+                    active === i ? 'bg-accent shadow-[0_0_0_6px_rgba(255,255,255,0.08)]' : 'bg-white/25',
+                  )}
+                />
+                <span className="story-num font-display text-2xl text-accent">0{i + 1}</span>
+                <h3 className="story-split mt-3 font-display text-[clamp(36px,4.4vw,64px)] uppercase leading-[0.95]">{b.title}</h3>
+                <p className="story-split mt-6 max-w-[46ch] text-base leading-relaxed text-white/75 md:text-lg">{b.body}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

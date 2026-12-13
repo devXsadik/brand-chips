@@ -2,13 +2,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
-import { ExternalLink, LayoutDashboard, LogOut, Package, ShoppingCart } from 'lucide-react';
+import { ExternalLink, LayoutDashboard, LogOut, Mail, Package, ShoppingCart } from 'lucide-react';
 import { cn } from '@/lib/text';
 
 const LINKS = [
   { href: '/admin', label: 'Dashboard', Icon: LayoutDashboard, exact: true },
   { href: '/admin/flavours', label: 'Flavours', Icon: Package },
   { href: '/admin/orders', label: 'Orders', Icon: ShoppingCart },
+  { href: '/admin/subscribers', label: 'Subscribers', Icon: Mail },
 ];
 
 export default function AdminNav({ email }: { email: string }) {

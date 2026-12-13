@@ -2,15 +2,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-import { ShoppingBag } from 'lucide-react';
+import { Check, ShoppingBag } from 'lucide-react';
 import type { Flavour } from '@/data/flavours';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { gsap } from '@/lib/gsap';
-import { readableOn } from '@/lib/color';
 import { formatBDT } from '@/lib/format';
 import { cn } from '@/lib/text';
-import { useCart } from '@/store/cart';
-import { useUI } from '@/store/ui';
+import { useAddToCart } from '@/hooks/useAddToCart';
 import PacketArt from '@/components/ui/PacketArt';
 import SpiceMeter from '@/components/ui/SpiceMeter';
 import Badge from '@/components/ui/Badge';
@@ -19,9 +17,8 @@ export default function FlavourCard({ flavour, className }: { flavour: Flavour; 
   const cardRef = useRef<HTMLDivElement>(null);
   const packetRef = useRef<HTMLAnchorElement>(null);
   const reduced = useReducedMotion();
-  const add = useCart((s) => s.add);
-  const openCart = useUI((s) => s.openCart);
-  const { bgFrom, bgTo, ring, accent } = flavour.colors;
+  const { added, addToCart } = useAddToCart();
+  const { bgFrom, bgTo, ring } = flavour.colors;
 
   // 3D tilt toward the pointer (max 10deg) + packet lift. Fine pointers only.
   useEffect(() => {
@@ -104,20 +101,21 @@ export default function FlavourCard({ flavour, className }: { flavour: Flavour; 
             <SpiceMeter level={flavour.spiceLevel} size={15} />
           </div>
           <div className="mt-5 flex items-center justify-between gap-3">
-            <span className="font-display text-[32px] leading-none">{formatBDT(flavour.price)}</span>
+            <span className="font-display text-[28px] leading-none tracking-wide">{formatBDT(flavour.price)}</span>
             <button
               type="button"
               disabled={!flavour.inStock}
               onClick={() => {
-                add(flavour.id);
-                openCart();
+                addToCart(flavour, 1, packetRef.current);
               }}
               aria-label={flavour.inStock ? `Add ${flavour.name} to cart` : `${flavour.name} is sold out`}
-              className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold shadow-lg shadow-black/20 transition-transform duration-300 hover:scale-[1.05] active:scale-95 disabled:opacity-50"
-              style={{ background: accent, color: readableOn(accent) }}
+              className={cn(
+                'inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold shadow-lg shadow-black/25 transition-[transform,background-color,color] duration-300 hover:scale-[1.04] active:scale-95 disabled:cursor-not-allowed disabled:bg-white/30 disabled:text-white/80 disabled:hover:scale-100',
+                added ? 'bg-neutral-900 text-white' : 'bg-white text-neutral-900 hover:bg-neutral-900 hover:text-white',
+              )}
             >
-              <ShoppingBag size={16} aria-hidden />
-              {flavour.inStock ? 'Add to cart' : 'Sold out'}
+              {added ? <Check size={16} aria-hidden /> : <ShoppingBag size={16} aria-hidden />}
+              {!flavour.inStock ? 'Sold out' : added ? 'Added' : 'Add to cart'}
             </button>
           </div>
         </div>

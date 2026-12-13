@@ -11,7 +11,7 @@ const mix = (p: number) => `color-mix(in oklab, var(--bg-to) ${Math.max(0, Math.
 const lighten = (c: string, on: boolean) => (on ? `color-mix(in oklab, ${c} 94%, white)` : c);
 
 /** Fine film grain (SVG turbulence), tiled. Breaks up flat colour so the background reads as printed, not clip art. */
-const GRAIN =
+export const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
 
 export default function SunburstBackground({ reduced, contained = true }: { reduced: boolean; contained?: boolean }) {

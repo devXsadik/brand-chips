@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { denyUnlessAdmin, error, json, zodError } from '@/lib/api';
-import { ALLOWED_TRANSITIONS, ORDER_STATUSES } from '@/lib/validation';
+import { allowedTransitions, ORDER_STATUSES, STOCK_HELD } from '@/lib/validation';
 
 const body = z.object({ status: z.enum(ORDER_STATUSES) });
 
@@ -14,16 +14,27 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   const order = await prisma.order.findUnique({ where: { id: params.id }, include: { items: true } });
   if (!order) return error('Order not found', 404);
   const next = parsed.data.status;
-  if (!ALLOWED_TRANSITIONS[order.status].includes(next)) {
+  if (!allowedTransitions(order.status, order.paymentMethod).includes(next)) {
     return error(`An order that is ${order.status.toLowerCase()} cannot be set to ${next.toLowerCase()}.`, 409);
   }
 
   const updated = await prisma.$transaction(async (tx) => {
-    // Cancelling a paid order puts its stock back. (Refund the customer in the SSLCommerz panel.)
-    if (order.status === 'PAID' && next === 'CANCELLED') {
+    // Only the first request moves the order on (protects against double clicks / two admins).
+    const moved = await tx.order.updateMany({
+      where: { id: order.id, status: order.status },
+      data: {
+        status: next,
+        // Cash on delivery: delivered means the cash was collected.
+        ...(next === 'DELIVERED' && order.paymentMethod === 'COD' ? { paidAt: new Date() } : {}),
+      },
+    });
+    if (moved.count === 0) return null;
+    // Cancelling an order that was holding stock puts it back. (Refund online payments in the SSLCommerz panel.)
+    if (next === 'CANCELLED' && STOCK_HELD.includes(order.status)) {
       for (const i of order.items) await tx.flavour.update({ where: { id: i.flavourId }, data: { stock: { increment: i.quantity } } });
     }
-    return tx.order.update({ where: { id: order.id }, data: { status: next } });
+    return tx.order.findUnique({ where: { id: order.id } });
   });
+  if (!updated) return error('This order was just changed by someone else. Please reload.', 409);
   return json({ order: updated });
 }

@@ -1,13 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { ShoppingBag } from 'lucide-react';
-import { formatBDT } from '@/lib/format';
 import { useCart } from '@/store/cart';
 import { ButtonLink } from '@/components/ui/Button';
 import CartLines, { useCartLines } from '@/components/ui/CartLines';
+import { OfferNudge, TotalRows } from '@/components/ui/OrderTotals';
 
 export default function CartView() {
-  const { lines, subtotal, count } = useCartLines();
+  const { lines, count, quote: q } = useCartLines();
   const clear = useCart((s) => s.clear);
   // The cart lives in localStorage, so render it only after mount.
   const [mounted, setMounted] = useState(false);
@@ -31,26 +31,17 @@ export default function CartView() {
           </section>
           <aside aria-label="Order summary" className="h-fit rounded-3xl bg-white/5 p-6 lg:sticky lg:top-28">
             <h2 className="font-display text-2xl uppercase">Summary</h2>
-            <dl className="mt-5 space-y-3 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-white/70">Items</dt>
-                <dd className="tabular-nums">{count}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-white/70">Delivery</dt>
-                <dd className="text-white/70">At checkout</dd>
-              </div>
-              <div className="flex justify-between border-t border-white/10 pt-3 text-base">
-                <dt className="font-semibold">Subtotal</dt>
-                <dd className="font-display text-2xl tabular-nums">{formatBDT(subtotal)}</dd>
-              </div>
-            </dl>
+            <p className="mt-1 text-sm text-white/60">
+              {count} bag{count === 1 ? '' : 's'}
+            </p>
+            <OfferNudge q={q} className="mt-5" />
+            <div className="mt-5">
+              <TotalRows q={q} />
+            </div>
             <ButtonLink href="/checkout" size="lg" className="mt-6 w-full">
               Checkout
             </ButtonLink>
-            <p className="mt-3 text-xs text-white/50">
-              Pay securely with bKash, Nagad, Rocket or card via SSLCommerz.
-            </p>
+            <p className="mt-3 text-xs text-white/50">Cash on delivery, or pay online with bKash, Nagad, Rocket or card.</p>
             <button type="button" onClick={clear} className="mt-4 text-xs text-white/60 underline underline-offset-4 hover:text-white">
               Empty bag
             </button>

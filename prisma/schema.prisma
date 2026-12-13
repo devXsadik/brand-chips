@@ -13,11 +13,17 @@ enum Role {
 }
 
 enum OrderStatus {
-  PENDING   // created, waiting for payment
-  PAID      // payment validated with SSLCommerz
+  PENDING // online order, waiting for payment
+  CONFIRMED // cash-on-delivery order placed, stock reserved, waiting to be dispatched
+  PAID // payment validated with SSLCommerz
   SHIPPED
-  DELIVERED
-  CANCELLED // payment failed or cancelled
+  DELIVERED // for cash on delivery: cash collected
+  CANCELLED // payment failed/cancelled, or cancelled by the shop
+}
+
+enum PaymentMethod {
+  ONLINE // SSLCommerz: bKash, Nagad, Rocket, cards
+  COD // cash on delivery
 }
 
 model User {
@@ -48,6 +54,7 @@ model Flavour {
   weight      String
   spiceLevel  Int      @default(0)
   ingredients String[]
+  allergens   String[] @default([])
   stock       Int      @default(0)
   active      Boolean  @default(true)
   bestseller  Boolean  @default(false)
@@ -61,9 +68,10 @@ model Flavour {
 }
 
 model Order {
-  id            String      @id @default(cuid())
-  tranId        String      @unique // our transaction id sent to SSLCommerz
-  status        OrderStatus @default(PENDING)
+  id            String        @id @default(cuid())
+  tranId        String        @unique // our transaction id sent to SSLCommerz
+  status        OrderStatus   @default(PENDING)
+  paymentMethod PaymentMethod @default(ONLINE)
   customerName  String
   phone         String
   email         String
@@ -71,6 +79,7 @@ model Order {
   city          String
   note          String?
   subtotal      Int
+  discount      Int           @default(0) // multi-bag discount, BDT
   deliveryFee   Int
   total         Int
   // Payment details from SSLCommerz validation
@@ -78,8 +87,8 @@ model Order {
   bankTranId    String?
   cardType      String?
   paidAt        DateTime?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
   items OrderItem[]
 
@@ -87,7 +96,7 @@ model Order {
 }
 
 model OrderItem {
-  id        String  @id @default(cuid())
+  id        String @id @default(cuid())
   orderId   String
   flavourId Int
   name      String // snapshot at order time
@@ -96,4 +105,10 @@ model OrderItem {
 
   order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   flavour Flavour @relation(fields: [flavourId], references: [id], onDelete: Restrict)
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
 }

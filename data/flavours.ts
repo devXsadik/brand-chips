@@ -23,6 +23,8 @@ export type Flavour = {
   weight: string;
   spiceLevel: SpiceLevel;
   ingredients: string[];
+  /** Major allergens used as ingredients (e.g. Milk). Missing or empty = none. */
+  allergens?: string[];
   inStock: boolean;
   bestseller?: boolean;
 };
@@ -77,6 +79,7 @@ export const flavours: Flavour[] = [
     weight: '52g',
     spiceLevel: 0,
     ingredients: [...BASE, 'Cheddar cheese powder', 'Sour cream powder', 'Onion', 'Chives'],
+    allergens: ['Milk'],
     inStock: true,
     bestseller: true,
   },

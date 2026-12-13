@@ -30,6 +30,7 @@ const EMPTY: FlavourInput = {
   weight: '52g',
   spiceLevel: 0,
   ingredients: ['Potatoes', 'Sunflower oil'],
+  allergens: [],
   stock: 100,
   active: true,
   bestseller: false,
@@ -57,6 +58,7 @@ export default function FlavourForm({ initial }: { initial?: Initial }) {
   const editing = !!initial;
   const [v, setV] = useState<FlavourInput>(initial ?? EMPTY);
   const [ingredientsText, setIngredientsText] = useState((initial ?? EMPTY).ingredients.join(', '));
+  const [allergensText, setAllergensText] = useState((initial?.allergens ?? []).join(', '));
   const [slugTouched, setSlugTouched] = useState(editing);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
@@ -73,6 +75,7 @@ export default function FlavourForm({ initial }: { initial?: Initial }) {
     const body: FlavourInput = {
       ...v,
       ingredients: ingredientsText.split(/[,\n]/).map((s) => s.trim()).filter(Boolean),
+      allergens: allergensText.split(/[,\n]/).map((s) => s.trim()).filter(Boolean),
     };
     const res = await fetch(editing ? `/api/admin/flavours/${initial!.id}` : '/api/admin/flavours', {
       method: editing ? 'PUT' : 'POST',
@@ -148,6 +151,9 @@ export default function FlavourForm({ initial }: { initial?: Initial }) {
             </Field>
             <Field label="Ingredients" error={errors.ingredients} hint="Separate with commas" wide>
               <textarea rows={2} className={input('ingredients')} value={ingredientsText} onChange={(e) => setIngredientsText(e.target.value)} />
+            </Field>
+            <Field label="Allergens" error={errors.allergens} hint="e.g. Milk, Soy. Leave empty if none" wide>
+              <input className={input('allergens')} value={allergensText} onChange={(e) => setAllergensText(e.target.value)} />
             </Field>
           </div>
         </Card>

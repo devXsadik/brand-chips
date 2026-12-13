@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { formatBDT } from '@/lib/format';
 import { formatDate } from '@/lib/datetime';
-import { ALLOWED_TRANSITIONS } from '@/lib/validation';
+import { allowedTransitions } from '@/lib/validation';
 import PageHeader from '@/components/admin/PageHeader';
 import StatusBadge from '@/components/admin/StatusBadge';
 import OrderStatusControl from '@/components/admin/OrderStatusControl';
@@ -21,8 +21,9 @@ export default async function OrderPage({ params }: { params: { id: string } }) 
     ...(order.note ? [['Note', order.note]] : []),
   ];
   const payment = [
-    ['Transaction ID', order.tranId],
-    ['Paid at', order.paidAt ? formatDate(order.paidAt) : '—'],
+    ['Payment', order.paymentMethod === 'COD' ? 'Cash on delivery' : 'Online (SSLCommerz)'],
+    ['Order number', order.tranId],
+    [order.paymentMethod === 'COD' ? 'Cash collected' : 'Paid at', order.paidAt ? formatDate(order.paidAt) : '—'],
     ['Method', order.cardType ?? '—'],
     ['Bank transaction', order.bankTranId ?? '—'],
     ['Validation ID', order.valId ?? '—'],
@@ -34,7 +35,7 @@ export default async function OrderPage({ params }: { params: { id: string } }) 
         <ArrowLeft size={15} aria-hidden /> All orders
       </Link>
       <PageHeader title={`Order ${order.tranId}`}>
-        <StatusBadge status={order.status} />
+        <StatusBadge status={order.status} cod={order.paymentMethod === 'COD'} />
       </PageHeader>
       <p className="-mt-6 mb-8 text-sm text-white/50">Placed {formatDate(order.createdAt)}</p>
 
@@ -62,6 +63,7 @@ export default async function OrderPage({ params }: { params: { id: string } }) 
             </tbody>
             <tfoot className="text-sm">
               <tr className="border-t border-white/10"><td colSpan={3} className="pt-3 text-white/60">Subtotal</td><td className="pt-3 text-right tabular-nums">{formatBDT(order.subtotal)}</td></tr>
+              {order.discount > 0 && <tr><td colSpan={3} className="pt-1 text-white/60">Multi-bag discount</td><td className="pt-1 text-right tabular-nums">−{formatBDT(order.discount)}</td></tr>}
               <tr><td colSpan={3} className="py-1 text-white/60">Delivery</td><td className="py-1 text-right tabular-nums">{formatBDT(order.deliveryFee)}</td></tr>
               <tr className="font-semibold"><td colSpan={3}>Total</td><td className="text-right tabular-nums">{formatBDT(order.total)}</td></tr>
             </tfoot>
@@ -71,7 +73,7 @@ export default async function OrderPage({ params }: { params: { id: string } }) 
         <div className="space-y-6">
           <section aria-labelledby="status" className="rounded-2xl bg-white/5 p-5">
             <h2 id="status" className="font-semibold">Status</h2>
-            <OrderStatusControl orderId={order.id} status={order.status} next={ALLOWED_TRANSITIONS[order.status]} />
+            <OrderStatusControl orderId={order.id} status={order.status} method={order.paymentMethod} next={allowedTransitions(order.status, order.paymentMethod)} />
           </section>
           {[['Customer', info], ['Payment', payment]].map(([title, rows]) => (
             <section key={title as string} className="rounded-2xl bg-white/5 p-5">

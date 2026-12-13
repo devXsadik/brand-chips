@@ -2,8 +2,9 @@
 import { useState, type FormEvent } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { Lock } from 'lucide-react';
+import { Lock, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { DEMO_ADMIN } from '@/lib/demo-admin';
 
 export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
   const router = useRouter();
@@ -12,15 +13,28 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
+  async function login(nextEmail: string, nextPassword: string) {
     setBusy(true);
     setErr('');
-    const res = await signIn('credentials', { email, password, redirect: false });
+    const res = await signIn('credentials', { email: nextEmail, password: nextPassword, redirect: false });
     setBusy(false);
-    if (!res || res.error) return setErr('Wrong email or password, or too many attempts. Try again in a few minutes.');
+    if (!res || res.error) {
+      setErr('Wrong email or password, or too many attempts. Try again in a few minutes.');
+      return;
+    }
     router.replace(callbackUrl);
     router.refresh();
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    await login(email, password);
+  }
+
+  async function demoLogin() {
+    setEmail(DEMO_ADMIN.email);
+    setPassword(DEMO_ADMIN.password);
+    await login(DEMO_ADMIN.email, DEMO_ADMIN.password);
   }
 
   const field = 'mt-1.5 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 focus:border-white/60 focus:outline-none';
@@ -44,6 +58,16 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
       <Button type="submit" variant="white" className="mt-6 w-full" disabled={busy}>
         <Lock size={15} aria-hidden /> {busy ? 'Signing in…' : 'Sign in'}
       </Button>
+      <div className="mt-4 border-t border-white/10 pt-4">
+        <Button type="button" variant="glass" className="w-full" disabled={busy} onClick={demoLogin}>
+          <Sparkles size={15} aria-hidden /> {busy ? 'Signing in…' : 'Demo login'}
+        </Button>
+        <p className="mt-3 text-center text-xs leading-relaxed text-white/50">
+          {DEMO_ADMIN.email}
+          <span className="mx-1.5 text-white/25">·</span>
+          {DEMO_ADMIN.password}
+        </p>
+      </div>
     </form>
   );
 }
