@@ -127,7 +127,7 @@ export default function FloatingChips({ flavour, index, bp, reduced }: Props) {
             if (el) outer.current[c.i] = el;
           }}
           data-intro
-          className={c.i >= 5 ? 'absolute max-md:hidden' : 'absolute'}
+          className={c.i >= 5 ? 'absolute will-change-transform max-md:hidden' : 'absolute will-change-transform'}
           style={{
             left: `${c.x}%`,
             top: `${c.y}%`,
@@ -138,7 +138,7 @@ export default function FloatingChips({ flavour, index, bp, reduced }: Props) {
           }}
         >
           <div ref={(el) => { if (el) mid.current[c.i] = el; }} className="h-full w-full">
-            <div ref={(el) => { if (el) inner.current[c.i] = el; }} className="h-full w-full">
+            <div ref={(el) => { if (el) inner.current[c.i] = el; }} className="h-full w-full will-change-transform">
               <div
                 className="h-full w-full"
                 style={{

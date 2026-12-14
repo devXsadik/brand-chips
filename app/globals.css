@@ -182,25 +182,56 @@ body {
   transform: scale(1);
 }
 
+/* Sunburst (see SunburstBackground): breathing and colour cross-fades are transform/opacity only. */
+.sun-breathe {
+  will-change: transform;
+  animation: sun-breathe 3s ease-in-out infinite alternate;
+}
+
+@keyframes sun-breathe {
+  to {
+    transform: scale(1.03);
+  }
+}
+
+.sun-fade {
+  will-change: opacity;
+  animation: sun-fade 0.9s cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+.sun-fade-fast {
+  animation-duration: 0.3s;
+}
+
+@keyframes sun-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* HTML layer over the bag (see PacketArt): transform-only, so it runs on the compositor. */
 .packet-sheen {
+  transform: translateX(-140%) skewX(-16deg);
+  will-change: transform;
   animation: packet-sheen 5s cubic-bezier(0.45, 0, 0.2, 1) 1.2s infinite;
 }
 
 @keyframes packet-sheen {
   0% {
-    transform: translateX(-160px);
+    transform: translateX(-140%) skewX(-16deg);
   }
 
   45%,
   100% {
-    transform: translateX(560px);
+    transform: translateX(440%) skewX(-16deg);
   }
 }
 
 
 /* Depth of field: neighbour packets sit out of focus and a touch muted; they sharpen on hover/focus. */
 .packet:not([data-active='true']) {
-  filter: blur(2.5px) saturate(0.8);
+  /* Blur only; the extra saturate() pass doubled the filter cost on every moving frame. */
+  filter: blur(2px);
   transition: filter 0.6s ease;
 }
 

@@ -29,19 +29,24 @@ export default function HeroCarousel({ flavours }: { flavours: Flavour[] }) {
   const userPrev = () => c.prev({ user: true });
   const userGoTo = (i: number) => c.goTo(i, { user: true });
 
-  // Flavour colours → CSS variables on :root (navbar + buttons follow them too), cross-faded by GSAP.
+  // Flavour colours → CSS variables. :root gets them at once (navbar, buttons and the rest of the page
+  // follow); only the hero cross-fades them. Tweening inherited vars on :root restyled the whole
+  // document every frame of every slide change (~50ms/frame); on the hero it is one subtree.
   const firstColour = useRef(true);
   useIsoLayoutEffect(() => {
     const root = document.documentElement;
+    const hero = rootRef.current;
     const { bgFrom, bgTo, ring, accent, text } = active.colors;
     const vars = { '--bg-from': bgFrom, '--bg-to': bgTo, '--ring': ring, '--accent': accent, '--text': text };
     root.style.setProperty('--on-accent', readableOn(accent));
+    gsap.set(root, vars);
+    if (!hero) return;
     if (firstColour.current) {
       firstColour.current = false;
-      gsap.set(root, vars);
+      gsap.set(hero, vars);
       return;
     }
-    gsap.to(root, { ...vars, duration: reduced ? 0.3 : 0.9, ease: 'power2.inOut', overwrite: 'auto' });
+    gsap.to(hero, { ...vars, duration: reduced ? 0.3 : 0.9, ease: 'power2.inOut', overwrite: 'auto' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [c.index]);
 
@@ -130,7 +135,7 @@ export default function HeroCarousel({ flavours }: { flavours: Flavour[] }) {
       aria-label="Cruncho flavours"
       className="hero relative isolate h-[100svh] min-h-[600px] w-full touch-pan-y overflow-hidden md:min-h-[700px]"
     >
-      <SunburstBackground reduced={reduced} />
+      <SunburstBackground reduced={reduced} palette={{ from: active.colors.bgFrom, to: active.colors.bgTo }} />
       <FloatingChips flavour={active} index={c.index} bp={bp} reduced={reduced} />
       <PacketArc
         flavours={flavours}

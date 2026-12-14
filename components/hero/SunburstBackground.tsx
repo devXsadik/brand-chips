@@ -1,61 +1,104 @@
 'use client';
-import { useEffect, useRef } from 'react';
-import { gsap } from '@/lib/gsap';
+import { useEffect, useState } from 'react';
 
 /** Ring diameters in "ring units" (1vw on desktop, larger on smaller screens, see --ru). Outer → inner. */
 const RINGS = [110, 85, 68, 50, 35, 20];
 /** How much of the inner glow colour each ring carries. Outer → inner. */
 const MIX = [0, 20, 40, 58, 76, 92];
 
-const mix = (p: number) => `color-mix(in oklab, var(--bg-to) ${Math.max(0, Math.min(100, p))}%, var(--bg-from))`;
 const lighten = (c: string, on: boolean) => (on ? `color-mix(in oklab, ${c} 94%, white)` : c);
 
 /** Fine film grain (SVG turbulence), tiled. Breaks up flat colour so the background reads as printed, not clip art. */
 export const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
 
-export default function SunburstBackground({ reduced, contained = true }: { reduced: boolean; contained?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
+type Palette = { from: string; to: string };
+const VAR_PALETTE: Palette = { from: 'var(--bg-from)', to: 'var(--bg-to)' };
 
-  useEffect(() => {
-    if (reduced) return;
-    const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>('.sun-ring').forEach((el, i) => {
-        gsap.to(el, { scale: 1.03, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: i * 0.4 });
-      });
-    }, ref);
-    return () => ctx.revert();
-  }, [reduced]);
-
+/** One full backdrop: base fill plus the ring stack, all in the given colours. */
+function RingLayer({ from, to, breathe, className, onAnimationEnd }: Palette & { breathe: boolean; className?: string; onAnimationEnd?: () => void }) {
+  const mix = (p: number) => `color-mix(in oklab, ${to} ${Math.max(0, Math.min(100, p))}%, ${from})`;
   return (
-    <div ref={ref} aria-hidden className={`absolute inset-0 z-0 bg-bg-from ${contained ? "overflow-hidden" : ""}`}>
-      <div className="absolute size-0" style={{ left: 'var(--stage-x, 50%)', top: 'var(--stage-y)' }}>
+    <div className={`absolute inset-0 ${className ?? ''}`} style={{ background: from }}
+      onAnimationEnd={(e) => e.target === e.currentTarget && onAnimationEnd?.()}
+    >
+      <div className={`absolute size-0 ${breathe ? 'sun-breathe' : ''}`} style={{ left: 'var(--stage-x, 50%)', top: 'var(--stage-y)' }}>
         {RINGS.map((s, i) => {
           const light = i % 2 === 1;
           const p = MIX[i];
           return (
             <div
               key={s}
-              className="sun-ring absolute rounded-full will-change-transform"
+              className="absolute rounded-full"
               style={{
                 width: `calc(var(--ru) * ${s})`,
                 height: `calc(var(--ru) * ${s})`,
                 left: `calc(var(--ru) * ${-s / 2})`,
                 top: `calc(var(--ru) * ${-s / 2})`,
-                background: `radial-gradient(circle at 50% 50%, ${lighten(mix(p + 16), light)} 0%, ${lighten(mix(p + 6), light)} 60%, ${lighten(mix(p - 6), light)} 100%)`,
-                boxShadow: `inset 0 0 calc(var(--ru) * 6) rgba(255,255,255,${light ? 0.16 : 0.08}), 0 0 calc(var(--ru) * 8) rgba(0,0,0,0.1)`,
+                // The soft inner rim used to be a blurred inset box-shadow (plus a blurred outer one): on
+                // viewport-sized circles those were the most expensive thing to paint. Same rim as a gradient.
+                background: `radial-gradient(circle closest-side, transparent ${Math.round(100 - (1200 / s))}%, rgba(255,255,255,${light ? 0.14 : 0.07}) 100%), radial-gradient(circle at 50% 50%, ${lighten(mix(p + 16), light)} 0%, ${lighten(mix(p + 6), light)} 60%, ${lighten(mix(p - 6), light)} 100%)`,
               }}
             />
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Sunburst backdrop.
+ * With `palette` (the hero), each colour change mounts a new ring layer in literal colours that fades in
+ * over the old one: it is painted once and then only its opacity animates, on the compositor.
+ * (Repainting six blurred, viewport-sized rings on every frame of a colour tween cost ~70ms a frame.)
+ * Without `palette` the rings follow the --bg-from / --bg-to variables.
+ */
+export default function SunburstBackground({
+  reduced,
+  contained = true,
+  palette,
+}: {
+  reduced: boolean;
+  contained?: boolean;
+  palette?: Palette;
+}) {
+  const [layers, setLayers] = useState(() => [{ key: 0, ...(palette ?? VAR_PALETTE) }]);
+
+  useEffect(() => {
+    if (!palette) return;
+    setLayers((ls) => {
+      const top = ls[ls.length - 1];
+      if (top.from === palette.from && top.to === palette.to) return ls;
+      // Keep what is on screen (possibly mid-fade) under the incoming layer.
+      return [...ls.slice(-2), { key: top.key + 1, ...palette }];
+    });
+  }, [palette?.from, palette?.to]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const settle = (key: number) => setLayers((ls) => (ls.length > 1 && ls[ls.length - 1].key === key ? ls.slice(-1) : ls));
+
+  return (
+    <div aria-hidden className={`absolute inset-0 z-0 ${contained ? 'overflow-hidden' : ''}`}>
+      <div className="absolute inset-0">
+        {layers.map((l, i) => (
+          <RingLayer
+            key={l.key}
+            from={l.from}
+            to={l.to}
+            breathe={!reduced}
+            className={i > 0 ? (reduced ? 'sun-fade sun-fade-fast' : 'sun-fade') : undefined}
+            onAnimationEnd={i > 0 ? () => settle(l.key) : undefined}
+          />
+        ))}
       </div>
       {/* Spotlight behind the packet */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at var(--stage-x, 50%) var(--stage-y), rgba(255,255,255,.32) 0%, rgba(255,255,255,.1) 18%, transparent 38%)',
-          mixBlendMode: 'soft-light',
+            // Plain alpha instead of mix-blend soft-light: a blend layer over animated content
+            // forces the whole hero to be re-blended every frame. Looks near-identical.
+            'radial-gradient(circle at var(--stage-x, 50%) var(--stage-y), rgba(255,255,255,.14) 0%, rgba(255,255,255,.05) 18%, transparent 38%)',
         }}
       />
       {contained && (
@@ -64,7 +107,8 @@ export default function SunburstBackground({ reduced, contained = true }: { redu
           style={{ background: 'radial-gradient(ellipse 75% 70% at 50% 45%, transparent 45%, rgba(0,0,0,.38) 100%)' }}
         />
       )}
-      <div className="absolute inset-0 opacity-[0.16] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
+      {/* Normal blending at low opacity (was mix-blend-overlay, the single most expensive layer here). */}
+      <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: GRAIN }} />
     </div>
   );
 }

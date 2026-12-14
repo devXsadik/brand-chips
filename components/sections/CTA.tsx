@@ -44,7 +44,7 @@ export default function CTA({ left, right }: { left: Flavour; right: Flavour }) 
             background: `radial-gradient(60% 90% at 0% 60%, ${left.colors.bgFrom}cc 0%, transparent 70%), radial-gradient(60% 90% at 100% 40%, ${right.colors.bgFrom}cc 0%, transparent 70%)`,
           }}
         />
-        <div aria-hidden className="absolute inset-0 opacity-[0.12] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
+        <div aria-hidden className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: GRAIN }} />
         <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]" />
         <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]" />
 

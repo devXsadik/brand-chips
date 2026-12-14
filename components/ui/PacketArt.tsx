@@ -14,6 +14,16 @@ function crimp(top: boolean) {
 }
 
 const BODY = 'M40 62 C24 200 24 400 40 538 L360 538 C376 400 376 200 360 62 Z';
+
+/** All 78 crimp ridges as ONE path (was 117 SVG nodes per packet). */
+const RIDGES = Array.from({ length: 39 }, (_, i) => 46 + i * 8)
+  .map((x) => `M${x} 28V62M${x} 538V572`)
+  .join('');
+
+/** Bag silhouette as a CSS mask, so the sheen can be an HTML layer moved by the compositor. */
+const BODY_MASK = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 600' preserveAspectRatio='none'><path d='${BODY}'/></svg>`,
+)}")`;
 const TOP = crimp(true);
 const BOTTOM = crimp(false);
 
@@ -34,7 +44,7 @@ export default function PacketArt({ flavour, shine = false }: { flavour: Flavour
   const display = { fontFamily: 'var(--font-anton), Impact, sans-serif' };
   const sans = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' };
 
-  return (
+  const svg = (
     <svg viewBox="0 0 400 600" className="h-full w-full" aria-hidden focusable="false">
       <defs>
         <linearGradient id={`b${id}`} x1="0" y1="0" x2="0.3" y2="1">
@@ -54,25 +64,13 @@ export default function PacketArt({ flavour, shine = false }: { flavour: Flavour
         <clipPath id={`k${id}`}>
           <path d={BODY} />
         </clipPath>
-        <linearGradient id={`s${id}`} x1="0" x2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset=".5" stopColor="#fff" stopOpacity=".5" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
       </defs>
 
       <path d={TOP} fill={bgFrom} />
       <path d={TOP} fill="#000" opacity=".18" />
       <path d={BOTTOM} fill={bgFrom} />
       <path d={BOTTOM} fill="#000" opacity=".22" />
-      <g stroke="#000" strokeOpacity=".16" strokeWidth="2">
-        {Array.from({ length: 39 }, (_, i) => 46 + i * 8).map((x) => (
-          <g key={x}>
-            <line x1={x} y1="28" x2={x} y2="62" />
-            <line x1={x} y1="538" x2={x} y2="572" />
-          </g>
-        ))}
-      </g>
+      <path d={RIDGES} stroke="#000" strokeOpacity=".16" strokeWidth="2" />
 
       <path d={BODY} fill={`url(#b${id})`} />
       <g clipPath={`url(#k${id})`}>
@@ -137,13 +135,21 @@ export default function PacketArt({ flavour, shine = false }: { flavour: Flavour
         NET WT {flavour.weight.toUpperCase()}
       </text>
       <path d={BODY} fill="none" stroke="#000" strokeOpacity=".12" strokeWidth="2" />
-      {shine && (
-        <g clipPath={`url(#k${id})`}>
-          <g className="packet-sheen">
-            <rect x="-60" y="-40" width="120" height="680" transform="skewX(-16)" fill={`url(#s${id})`} />
-          </g>
-        </g>
-      )}
     </svg>
+  );
+  if (!shine) return svg;
+  // The sheen used to animate inside the SVG, which repainted the whole bag every frame.
+  // As a masked HTML layer it only moves a composited texture.
+  return (
+    <div className="relative h-full w-full">
+      {svg}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+        style={{ WebkitMaskImage: BODY_MASK, maskImage: BODY_MASK, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}
+      >
+        <div className="packet-sheen absolute -inset-y-[7%] left-0 w-[30%] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent)]" />
+      </div>
+    </div>
   );
 }

@@ -213,7 +213,7 @@ export default function PacketArc({ flavours, index, bp, reduced, onSelect, onHo
           >
             <span aria-hidden className="packet-glow pointer-events-none absolute -inset-x-[45%] -inset-y-[18%] rounded-full" />
             <span className="packet-shadow pointer-events-none absolute -bottom-[3%] left-[12%] h-[7%] w-[76%] rounded-full bg-black/45 blur-xl" />
-            <div ref={(el) => { if (el) floats.current[i] = el; }} className="h-full w-full">
+            <div ref={(el) => { if (el) floats.current[i] = el; }} className="h-full w-full will-change-transform">
               <div ref={(el) => { if (el) tilts.current[i] = el; }} className="relative h-full w-full">
                 {f.packetImage ? (
                   <Image
