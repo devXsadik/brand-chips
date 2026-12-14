@@ -1,14 +1,14 @@
 # CRUNCHO
 
-Animated snack brand site: Next.js 14, GSAP, Tailwind, Prisma/PostgreSQL, NextAuth admin, SSLCommerz payments.
+Animated snack brand site: Next.js 14, GSAP, Tailwind, Prisma/MongoDB (Atlas), NextAuth admin, SSLCommerz payments.
 
 ## First-time setup
 
 ```sh
 npm install
 npm run setup:env      # creates .env with a random NEXTAUTH_SECRET and ADMIN_PASSWORD
-npm run db:up          # PostgreSQL 16 in Docker (Docker Desktop must be running)
-npm run db:deploy      # applies prisma/migrations
+# put your MongoDB Atlas connection string in .env as DATABASE_URL (with a database name, e.g. /cruncho)
+npm run db:deploy      # prisma db push: creates the collections' indexes
 npm run db:seed        # 7 flavours + the admin account from ADMIN_EMAIL / ADMIN_PASSWORD
 npm run dev            # http://localhost:3000, admin at /admin
 ```
@@ -29,18 +29,18 @@ public URL, so it only fires once the site is deployed; locally the success redi
 
 ## Deploy to Vercel
 
-You need three free accounts: **Vercel**, a hosted **PostgreSQL** (Neon, or Vercel's Postgres integration,
-which is Neon) and **Cloudinary** for admin image uploads.
+You need three free accounts: **Vercel**, **MongoDB Atlas** (a free M0 cluster) and **Cloudinary** for admin image uploads.
 
 1. Put the project in a Git repository and push it to GitHub (or GitLab/Bitbucket).
 2. In Vercel: **Add New → Project**, import the repository. Framework is detected as Next.js.
-   The build uses `npm run vercel-build`, which runs `prisma migrate deploy` before `next build`,
-   so the database schema is created/updated on every deploy.
+   The build uses `npm run vercel-build`, which runs `prisma db push` before `next build`,
+   so the indexes are created/updated on every deploy.
+   In Atlas → **Network Access**, allow `0.0.0.0/0`: Vercel has no fixed IP addresses.
 3. Add these **Environment Variables** (Production, and Preview if you use previews):
 
    | Variable | Value |
    | --- | --- |
-   | `DATABASE_URL` | Your Postgres connection string (Neon: the *pooled* one, ending `?sslmode=require`) |
+   | `DATABASE_URL` | Your Atlas connection string, with the database name: `mongodb+srv://USER:PASS@cluster0.xxxx.mongodb.net/cruncho?retryWrites=true&w=majority` |
    | `NEXTAUTH_SECRET` | A long random string (copy the one `npm run setup:env` put in your local `.env`, or make a new one) |
    | `NEXTAUTH_URL` | `https://your-domain` |
    | `NEXT_PUBLIC_SITE_URL` | `https://your-domain` (used for SEO URLs and SSLCommerz callbacks) |
@@ -75,7 +75,7 @@ which is Neon) and **Cloudinary** for admin image uploads.
 
 | Script | What it does |
 | --- | --- |
-| `npm run db:migrate` | Create a new migration after editing `prisma/schema.prisma` |
+| `npm run db:migrate` | Sync indexes after editing `prisma/schema.prisma` (`prisma db push`) |
 | `npm run db:studio` | Browse the database |
 | `npm run typecheck` / `npm run lint` | Checks |
 

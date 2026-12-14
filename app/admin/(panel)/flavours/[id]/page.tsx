@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { OBJECT_ID } from '@/lib/validation';
 import PageHeader from '@/components/admin/PageHeader';
 import FlavourForm from '@/components/admin/FlavourForm';
 
 export default async function EditFlavour({ params }: { params: { id: string } }) {
-  const id = /^\d+$/.test(params.id) ? Number(params.id) : null;
+  const id = OBJECT_ID.test(params.id) ? params.id : null;
   const f = id ? await prisma.flavour.findUnique({ where: { id } }) : null;
   if (!f) notFound();
   const { createdAt, updatedAt, sortOrder, ...rest } = f;

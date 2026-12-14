@@ -7,7 +7,7 @@ import { formatBDT } from '@/lib/format';
 import { LOW_STOCK_THRESHOLD } from '@/lib/pricing';
 import { cn } from '@/lib/text';
 
-type Row = { id: number; name: string; price: number; stock: number; active: boolean; bgFrom: string; bgTo: string };
+type Row = { id: string; name: string; price: number; stock: number; active: boolean; bgFrom: string; bgTo: string };
 
 export default function FlavourList({ initial }: { initial: Row[] }) {
   const [rows, setRows] = useState(initial);

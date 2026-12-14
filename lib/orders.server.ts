@@ -21,7 +21,7 @@ const newTranId = () => `CR${Date.now().toString(36).toUpperCase()}${randomBytes
  */
 export async function createOrder(input: z.infer<typeof orderInput>) {
   // Merge duplicate lines from the client.
-  const qty = new Map<number, number>();
+  const qty = new Map<string, number>();
   for (const i of input.items) qty.set(i.flavourId, Math.min(50, (qty.get(i.flavourId) ?? 0) + i.qty));
 
   const rows = await prisma.flavour.findMany({ where: { id: { in: [...qty.keys()] }, active: true } });
@@ -123,7 +123,7 @@ export async function confirmPayment(valId: string, tranId: string): Promise<{ o
 
 /** Flips PENDING -> PAID and takes stock. Only the first caller wins, so it is safe to call twice. */
 async function markPaid(
-  order: { id: string; items: Array<{ flavourId: number; quantity: number }> },
+  order: { id: string; items: Array<{ flavourId: string; quantity: number }> },
   payment: { valId: string; bankTranId: string | null; cardType: string | null },
 ) {
   await prisma.$transaction(async (tx) => {

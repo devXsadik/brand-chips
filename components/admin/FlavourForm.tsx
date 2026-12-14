@@ -10,7 +10,7 @@ import SunburstBackground from '@/components/hero/SunburstBackground';
 import PacketArt from '@/components/ui/PacketArt';
 import { Button } from '@/components/ui/Button';
 
-type Initial = FlavourInput & { id: number };
+type Initial = FlavourInput & { id: string };
 
 const EMPTY: FlavourInput = {
   name: '',
@@ -251,7 +251,7 @@ export default function FlavourForm({ initial }: { initial?: Initial }) {
 function Preview({ v, ingredients }: { v: FlavourInput; ingredients: string }) {
   const flavour: Flavour = useMemo(
     () => ({
-      id: 0,
+      id: 'preview',
       slug: v.slug,
       name: v.name || 'NEW FLAVOUR',
       shortName: v.shortName,

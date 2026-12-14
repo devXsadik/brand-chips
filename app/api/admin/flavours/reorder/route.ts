@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { denyUnlessAdmin, json, refreshStorefront, zodError } from '@/lib/api';
+import { objectId } from '@/lib/validation';
 
-const body = z.object({ ids: z.array(z.number().int().positive()).min(1).max(500) });
+const body = z.object({ ids: z.array(objectId).min(1).max(500) });
 
 /** Saves the carousel order: ids in their new order. */
 export async function PUT(req: Request) {

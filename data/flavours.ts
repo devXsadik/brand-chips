@@ -1,7 +1,7 @@
 export type SpiceLevel = 0 | 1 | 2 | 3;
 
 export type Flavour = {
-  id: number;
+  id: string;
   slug: string;
   name: string;
   shortName: string;
@@ -33,7 +33,7 @@ const BASE = ['Potatoes', 'Sunflower oil'];
 
 export const flavours: Flavour[] = [
   {
-    id: 1,
+    id: '1',
     slug: 'classic-salted',
     name: 'CLASSIC SALTED',
     shortName: 'Classic',
@@ -58,7 +58,7 @@ export const flavours: Flavour[] = [
     bestseller: true,
   },
   {
-    id: 2,
+    id: '2',
     slug: 'cheddar-sour-cream',
     name: 'CHEDDAR & SOUR CREAM',
     shortName: 'Cheddar',
@@ -84,7 +84,7 @@ export const flavours: Flavour[] = [
     bestseller: true,
   },
   {
-    id: 3,
+    id: '3',
     slug: 'masala-magic',
     name: 'MASALA MAGIC',
     shortName: 'Masala',
@@ -109,7 +109,7 @@ export const flavours: Flavour[] = [
     bestseller: true,
   },
   {
-    id: 4,
+    id: '4',
     slug: 'spicy-tomato',
     name: 'SPICY TOMATO',
     shortName: 'Tomato',
@@ -133,7 +133,7 @@ export const flavours: Flavour[] = [
     inStock: true,
   },
   {
-    id: 5,
+    id: '5',
     slug: 'chilli-lime',
     name: 'CHILLI LIME',
     shortName: 'Chilli Lime',
@@ -157,7 +157,7 @@ export const flavours: Flavour[] = [
     inStock: true,
   },
   {
-    id: 6,
+    id: '6',
     slug: 'smoky-bbq',
     name: 'SMOKY BBQ',
     shortName: 'BBQ',
@@ -181,7 +181,7 @@ export const flavours: Flavour[] = [
     inStock: true,
   },
   {
-    id: 7,
+    id: '7',
     slug: 'sweet-chilli',
     name: 'SWEET CHILLI',
     shortName: 'Sweet Chilli',

@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
@@ -27,7 +27,7 @@ enum PaymentMethod {
 }
 
 model User {
-  id           String   @id @default(cuid())
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
   email        String   @unique
   name         String?
   passwordHash String
@@ -36,7 +36,7 @@ model User {
 }
 
 model Flavour {
-  id          Int      @id @default(autoincrement())
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
   slug        String   @unique
   name        String
   shortName   String
@@ -68,7 +68,7 @@ model Flavour {
 }
 
 model Order {
-  id            String        @id @default(cuid())
+  id            String        @id @default(auto()) @map("_id") @db.ObjectId
   tranId        String        @unique // our transaction id sent to SSLCommerz
   status        OrderStatus   @default(PENDING)
   paymentMethod PaymentMethod @default(ONLINE)
@@ -96,9 +96,9 @@ model Order {
 }
 
 model OrderItem {
-  id        String @id @default(cuid())
-  orderId   String
-  flavourId Int
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  orderId   String @db.ObjectId
+  flavourId String @db.ObjectId
   name      String // snapshot at order time
   unitPrice Int // snapshot, BDT
   quantity  Int
@@ -108,7 +108,7 @@ model OrderItem {
 }
 
 model Subscriber {
-  id        String   @id @default(cuid())
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
   email     String   @unique
   createdAt DateTime @default(now())
 }

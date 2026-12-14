@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+/** A MongoDB ObjectId: 24 hex characters. */
+export const OBJECT_ID = /^[a-f\d]{24}$/i;
+export const objectId = z.string().regex(OBJECT_ID, 'Invalid id');
+
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a 6-digit hex colour like #FF8A1F');
 // Images may only come from this site (/uploads/..., /packets/...) or our Cloudinary account,
 // the two sources next/image is allowed to load.
@@ -60,7 +64,7 @@ export type PaymentMethodName = (typeof PAYMENT_METHODS)[number];
 
 export const orderInput = z.object({
   items: z
-    .array(z.object({ flavourId: z.number().int().positive(), qty: z.number().int().min(1).max(50) }))
+    .array(z.object({ flavourId: objectId, qty: z.number().int().min(1).max(50) }))
     .min(1, 'Your bag is empty')
     .max(20),
   customer: customerInput,
