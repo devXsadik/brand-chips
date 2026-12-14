@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Payment failed', robots: { index: fa
 
 export default function Page() {
   return (
-    <main id="main" className="grid min-h-[80vh] place-items-center bg-[#0c0c0c] px-4 pb-24 pt-28">
+    <main id="main" className="grid min-h-[80vh] place-items-center bg-surface px-4 pb-24 pt-28">
       <div className="w-full max-w-lg rounded-3xl bg-white/5 p-8 text-center">
         <XCircle size={48} className="mx-auto text-[#FF8A80]" aria-hidden />
         <h1 className="mt-4 font-display text-5xl uppercase">Payment failed</h1>

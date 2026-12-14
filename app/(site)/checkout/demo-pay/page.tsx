@@ -25,7 +25,7 @@ export default async function DemoPayPage({ searchParams }: { searchParams: { or
   const open = order.status === 'PENDING';
 
   return (
-    <main id="main" className="grid min-h-[80vh] place-items-center bg-[#0c0c0c] px-4 pb-24 pt-28">
+    <main id="main" className="grid min-h-[80vh] place-items-center bg-surface px-4 pb-24 pt-28">
       <div className="w-full max-w-md">
         <p className="mb-4 flex items-center justify-center gap-2 rounded-full border border-[#FFC233]/40 bg-[#FFC233]/10 px-4 py-2 text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#FFD873]">
           <FlaskConical size={15} aria-hidden /> Demo payment · no real money

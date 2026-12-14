@@ -47,7 +47,7 @@ export default function CartDrawer() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="cart-title"
-            className="fixed inset-y-0 right-0 z-[71] flex h-[100dvh] w-full max-w-md flex-col bg-[#121212] shadow-2xl"
+            className="fixed inset-y-0 right-0 z-[71] flex h-[100dvh] w-full max-w-md flex-col bg-surface-4 shadow-2xl"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}

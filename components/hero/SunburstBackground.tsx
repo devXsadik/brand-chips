@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { tint } from '@/lib/theme';
 
 /** Ring diameters in "ring units" (1vw on desktop, larger on smaller screens, see --ru). Outer → inner. */
 const RINGS = [110, 85, 68, 50, 35, 20];
 /** How much of the inner glow colour each ring carries. Outer → inner. */
 const MIX = [0, 20, 40, 58, 76, 92];
 
-const lighten = (c: string, on: boolean) => (on ? `color-mix(in oklab, ${c} 94%, white)` : c);
+const lighten = (c: string, on: boolean) => (on ? `color-mix(in oklab, ${c} var(--ring-light, 94%), white)` : c);
 
 /** Fine film grain (SVG turbulence), tiled. Breaks up flat colour so the background reads as printed, not clip art. */
 export const GRAIN =
@@ -17,9 +18,9 @@ const VAR_PALETTE: Palette = { from: 'var(--bg-from)', to: 'var(--bg-to)' };
 
 /** One full backdrop: base fill plus the ring stack, all in the given colours. */
 function RingLayer({ from, to, breathe, className, onAnimationEnd }: Palette & { breathe: boolean; className?: string; onAnimationEnd?: () => void }) {
-  const mix = (p: number) => `color-mix(in oklab, ${to} ${Math.max(0, Math.min(100, p))}%, ${from})`;
+  const mix = (p: number) => `color-mix(in oklab, ${tint(to, 'hi')} ${Math.max(0, Math.min(100, p))}%, ${tint(from)})`;
   return (
-    <div className={`absolute inset-0 ${className ?? ''}`} style={{ background: from }}
+    <div className={`absolute inset-0 ${className ?? ''}`} style={{ background: tint(from) }}
       onAnimationEnd={(e) => e.target === e.currentTarget && onAnimationEnd?.()}
     >
       <div className={`absolute size-0 ${breathe ? 'sun-breathe' : ''}`} style={{ left: 'var(--stage-x, 50%)', top: 'var(--stage-y)' }}>
@@ -37,7 +38,7 @@ function RingLayer({ from, to, breathe, className, onAnimationEnd }: Palette & {
                 top: `calc(var(--ru) * ${-s / 2})`,
                 // The soft inner rim used to be a blurred inset box-shadow (plus a blurred outer one): on
                 // viewport-sized circles those were the most expensive thing to paint. Same rim as a gradient.
-                background: `radial-gradient(circle closest-side, transparent ${Math.round(100 - (1200 / s))}%, rgba(255,255,255,${light ? 0.14 : 0.07}) 100%), radial-gradient(circle at 50% 50%, ${lighten(mix(p + 16), light)} 0%, ${lighten(mix(p + 6), light)} 60%, ${lighten(mix(p - 6), light)} 100%)`,
+                background: `radial-gradient(circle closest-side, transparent ${Math.round(100 - (1200 / s))}%, rgb(255 255 255 / calc(${light ? 0.14 : 0.07} * var(--ring-rim, 1))) 100%), radial-gradient(circle at 50% 50%, ${lighten(mix(p + 16), light)} 0%, ${lighten(mix(p + 6), light)} 60%, ${lighten(mix(p - 6), light)} 100%)`,
               }}
             />
           );
@@ -104,11 +105,11 @@ export default function SunburstBackground({
       {contained && (
         <div
           className="absolute inset-0"
-          style={{ background: 'radial-gradient(ellipse 75% 70% at 50% 45%, transparent 45%, rgba(0,0,0,.38) 100%)' }}
+          style={{ background: 'radial-gradient(ellipse 75% 70% at 50% 45%, transparent 45%, rgba(0,0,0,var(--vignette, .38)) 100%)' }}
         />
       )}
       {/* Normal blending at low opacity (was mix-blend-overlay, the single most expensive layer here). */}
-      <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: GRAIN }} />
+      <div className="grain absolute inset-0 opacity-[0.06]" style={{ backgroundImage: GRAIN }} />
     </div>
   );
 }

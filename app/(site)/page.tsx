@@ -16,7 +16,7 @@ export default async function Home() {
   const flavours = await getFlavours();
   if (flavours.length === 0) {
     return (
-      <main id="main" className="grid min-h-[80vh] place-items-center bg-[#0c0c0c] px-6 text-center">
+      <main id="main" className="grid min-h-[80vh] place-items-center bg-surface px-6 text-center">
         <p className="font-display text-4xl uppercase">New flavours coming soon</p>
       </main>
     );

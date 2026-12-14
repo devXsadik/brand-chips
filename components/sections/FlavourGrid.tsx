@@ -52,12 +52,12 @@ export default function FlavourGrid({ flavours }: { flavours: Flavour[] }) {
       ref={rootRef}
       id="flavours"
       aria-labelledby="flavours-title"
-      className="relative overflow-hidden bg-[#101010] py-24 md:py-32"
+      className="relative overflow-hidden bg-surface-2 py-24 md:py-32"
     >
       <div
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-0 h-[60vh] w-[120vw] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-40 blur-3xl"
-        style={{ background: 'radial-gradient(closest-side, var(--bg-from), transparent)' }}
+        style={{ background: 'radial-gradient(closest-side, color-mix(in oklab, var(--bg-from) var(--tint-lo, 100%), var(--tint-base, #121110)), transparent)' }}
       />
       <span id="shop" className="absolute top-0" aria-hidden />
       <div className="relative mx-auto max-w-[1400px] px-4 md:px-8">

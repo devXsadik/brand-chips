@@ -133,7 +133,7 @@ export default function HeroCarousel({ flavours }: { flavours: Flavour[] }) {
       id="home"
       aria-roledescription="carousel"
       aria-label="Cruncho flavours"
-      className="hero relative isolate h-[100svh] min-h-[600px] w-full touch-pan-y overflow-hidden md:min-h-[700px]"
+      className="hero on-color relative isolate h-[100svh] min-h-[600px] w-full touch-pan-y overflow-hidden md:min-h-[700px]"
     >
       <SunburstBackground reduced={reduced} palette={{ from: active.colors.bgFrom, to: active.colors.bgTo }} />
       <FloatingChips flavour={active} index={c.index} bp={bp} reduced={reduced} />

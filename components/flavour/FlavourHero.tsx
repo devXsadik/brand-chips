@@ -44,7 +44,7 @@ export default function FlavourHero({ flavour }: { flavour: Flavour }) {
   const vars = { '--bg-from': bgFrom, '--bg-to': bgTo, '--ring': ring, '--accent': accent, '--text': text } as CSSProperties;
 
   return (
-    <section ref={rootRef} aria-labelledby="flavour-title" className="relative overflow-hidden bg-bg-from" style={vars}>
+    <section ref={rootRef} aria-labelledby="flavour-title" className="on-color relative overflow-hidden bg-bg-from" style={vars}>
       <div className="mx-auto grid min-h-[100svh] max-w-[1400px] lg:grid-cols-2">
         <div className="flavour-stage relative h-[62svh] min-h-[420px] lg:h-auto">
           <SunburstBackground reduced={reduced} contained={false} />

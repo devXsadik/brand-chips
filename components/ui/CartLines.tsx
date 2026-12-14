@@ -4,6 +4,7 @@ import { Trash2 } from 'lucide-react';
 import type { Flavour } from '@/data/flavours';
 import { useFlavours } from '@/components/FlavoursProvider';
 import { formatBDT } from '@/lib/format';
+import { tint } from '@/lib/theme';
 import { quote } from '@/lib/pricing';
 import { useCart } from '@/store/cart';
 import PacketArt from './PacketArt';
@@ -35,7 +36,7 @@ export default function CartLines({ lines, onNavigate }: { lines: CartLine[]; on
             onClick={onNavigate}
             aria-label={f.name}
             className="grid w-20 shrink-0 place-items-center rounded-2xl p-2"
-            style={{ background: `radial-gradient(circle, ${f.colors.bgTo}, ${f.colors.bgFrom})` }}
+            style={{ background: `radial-gradient(circle, ${tint(f.colors.bgTo, 'hi')}, ${tint(f.colors.bgFrom)})` }}
           >
             <span className="block aspect-[2/3] w-full">
               <PacketArt flavour={f} />

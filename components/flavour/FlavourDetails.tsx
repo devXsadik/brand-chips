@@ -25,7 +25,7 @@ export default function FlavourDetails({ flavour }: { flavour: Flavour }) {
   const allergens = flavour.allergens ?? [];
 
   return (
-    <section aria-label="Ingredients and nutrition" className="bg-[#0c0c0c] px-4 py-20 md:px-8 md:py-28">
+    <section aria-label="Ingredients and nutrition" className="bg-surface px-4 py-20 md:px-8 md:py-28">
       <div className="mx-auto grid max-w-[1400px] gap-6 lg:grid-cols-2">
         <div className="rounded-[28px] bg-white/5 p-6 md:p-10">
           <h2 className="font-display text-4xl uppercase md:text-5xl">Ingredients</h2>

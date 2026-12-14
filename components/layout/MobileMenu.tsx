@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatePresence, m, type Variants } from 'framer-motion';
 import { X } from 'lucide-react';
 import { SOCIALS } from '@/components/ui/SocialIcons';
+import ThemeToggle, { ModeToggle } from '@/components/ui/ThemeToggle';
 import Logo from './Logo';
 import { NAV_LINKS } from './nav-links';
 
@@ -40,7 +41,7 @@ export default function MobileMenu({ open, onClose }: { open: boolean; onClose: 
           role="dialog"
           aria-modal="true"
           aria-label="Menu"
-          className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-bg-from lg:hidden"
+          className="on-color fixed inset-0 z-[60] flex flex-col overflow-hidden bg-bg-from lg:hidden"
           initial={{ clipPath: 'circle(0px at 92% 36px)' }}
           animate={{ clipPath: 'circle(2400px at 92% 36px)' }}
           exit={{ clipPath: 'circle(0px at 92% 36px)' }}
@@ -78,6 +79,19 @@ export default function MobileMenu({ open, onClose }: { open: boolean; onClose: 
               </li>
             ))}
           </m.ul>
+
+          <m.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0, transition: { delay: 0.5 } }}
+            exit={{ opacity: 0 }}
+            className="relative px-6 pb-5 md:px-10"
+          >
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-white/50">Theme</p>
+            <div className="flex flex-wrap gap-2">
+              <ThemeToggle variant="pill" />
+              <ModeToggle variant="pill" />
+            </div>
+          </m.div>
 
           <m.div
             initial={{ opacity: 0, y: 20 }}

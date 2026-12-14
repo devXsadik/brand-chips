@@ -44,7 +44,7 @@ export default function FAQ() {
   };
 
   return (
-    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 bg-[#0c0c0c] px-4 py-20 md:px-8 md:py-28">
+    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 bg-surface px-4 py-20 md:px-8 md:py-28">
       <JsonLd data={ld} />
       <div className="mx-auto grid max-w-[1400px] gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">

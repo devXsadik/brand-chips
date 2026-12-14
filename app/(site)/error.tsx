@@ -10,7 +10,7 @@ export default function SiteError({ error, reset }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <main id="main" className="grid min-h-[80vh] place-items-center bg-[#0c0c0c] px-6 pt-24 text-center">
+    <main id="main" className="grid min-h-[80vh] place-items-center bg-surface px-6 pt-24 text-center">
       <div>
         <h1 className="font-display text-[clamp(40px,7vw,80px)] uppercase leading-[0.95]">Something went crunch</h1>
         <p className="mx-auto mt-4 max-w-md text-white/75">

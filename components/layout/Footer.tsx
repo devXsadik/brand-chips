@@ -26,12 +26,12 @@ const linkClass =
 
 export default function Footer({ flavours }: { flavours: Flavour[] }) {
   return (
-    <footer id="contact" className="relative overflow-hidden border-t border-white/10 bg-[#080808] text-white">
+    <footer id="contact" className="relative overflow-hidden border-t border-white/10 bg-surface-3 text-white">
       {/* Soft glow in the current flavour's accent colour */}
       <div
         aria-hidden
         className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[70%] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
-        style={{ background: 'var(--accent)' }}
+        style={{ background: 'var(--theme-accent, var(--accent))' }}
       />
 
       <div className="relative mx-auto max-w-[1400px] px-5 md:px-8">
@@ -140,7 +140,7 @@ export default function Footer({ flavours }: { flavours: Flavour[] }) {
       </p>
 
       {/* Bottom bar */}
-      <div className="relative border-t border-white/10 bg-[#080808]">
+      <div className="relative border-t border-white/10 bg-surface-3">
         <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-5 py-6 text-xs text-white/45 md:flex-row md:items-center md:justify-between md:px-8">
           <p>© {new Date().getFullYear()} CRUNCHO. All rights reserved.</p>
           <p>CRUNCHO is a fictional brand made for a design showcase.</p>

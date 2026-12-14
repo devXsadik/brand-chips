@@ -4,6 +4,7 @@ import type { Flavour } from '@/data/flavours';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { gsap, ScrollTrigger, SplitText } from '@/lib/gsap';
 import { cn } from '@/lib/text';
+import { tint } from '@/lib/theme';
 import PacketArt from '@/components/ui/PacketArt';
 
 const BLOCKS = [
@@ -94,12 +95,12 @@ export default function BrandStory({ flavours }: { flavours: Flavour[] }) {
   }, [reduced]);
 
   return (
-    <section ref={rootRef} id="story" aria-labelledby="story-title" className="relative bg-[#0c0c0c]">
+    <section ref={rootRef} id="story" aria-labelledby="story-title" className="relative bg-surface">
       <div className="mx-auto grid max-w-[1400px] lg:grid-cols-2">
         {/* Pinned visual */}
         <div className="relative h-[70svh] lg:h-auto">
           <div ref={pinRef} className="flex h-full items-center justify-center p-4 md:p-8 lg:h-screen">
-            <div className="relative h-full w-full overflow-hidden rounded-[32px] lg:h-[82vh]">
+            <div className="on-color relative h-full w-full overflow-hidden rounded-[32px] lg:h-[82vh]">
               {shown.map((f, i) => (
                 <div
                   key={i}
@@ -107,14 +108,14 @@ export default function BrandStory({ flavours }: { flavours: Flavour[] }) {
                   className="absolute inset-0 transition-opacity duration-700"
                   style={{
                     opacity: active === i ? 1 : 0,
-                    background: `radial-gradient(circle at 50% 50%, ${f.colors.bgTo} 0%, ${f.colors.bgFrom} 70%)`,
+                    background: `radial-gradient(circle at 50% 50%, ${tint(f.colors.bgTo, 'hi')} 0%, ${tint(f.colors.bgFrom)} 70%)`,
                   }}
                 >
                   {[90, 66, 42].map((s) => (
                     <div
                       key={s}
                       className="absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full"
-                      style={{ width: `${s}%`, background: f.colors.ring, opacity: 0.18 }}
+                      style={{ width: `${s}%`, background: tint(f.colors.ring, 'hi'), opacity: 0.18 }}
                     />
                   ))}
                 </div>

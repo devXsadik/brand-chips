@@ -14,7 +14,7 @@ export default function RelatedSlider({ flavours }: { flavours: Flavour[] }) {
   const btn = 'glass grid size-11 place-items-center rounded-full transition-colors hover:bg-white/20';
 
   return (
-    <section aria-labelledby="related-title" className="bg-[#0c0c0c] pb-24 md:pb-32">
+    <section aria-labelledby="related-title" className="bg-surface pb-24 md:pb-32">
       <div className="mx-auto flex max-w-[1400px] items-end justify-between gap-4 px-4 md:px-8">
         <h2 id="related-title" className="font-display text-[clamp(40px,6vw,80px)] uppercase leading-[0.9]">
           You may also like

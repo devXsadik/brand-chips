@@ -8,6 +8,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { gsap } from '@/lib/gsap';
 import { formatBDT } from '@/lib/format';
 import { cn } from '@/lib/text';
+import { tint } from '@/lib/theme';
 import { useAddToCart } from '@/hooks/useAddToCart';
 import PacketArt from '@/components/ui/PacketArt';
 import SpiceMeter from '@/components/ui/SpiceMeter';
@@ -59,18 +60,18 @@ export default function FlavourCard({ flavour, className }: { flavour: Flavour; 
     <article className={cn('group relative pt-[40%]', className)}>
       <div
         ref={cardRef}
-        className="relative flex flex-col rounded-[28px] px-5 pb-5 text-white shadow-2xl shadow-black/40"
-        style={{ background: `radial-gradient(120% 80% at 50% 0%, ${bgTo} 0%, ${bgFrom} 70%)` }}
+        className="on-color relative flex flex-col rounded-[28px] px-5 pb-5 text-white shadow-2xl shadow-black/40"
+        style={{ background: `radial-gradient(120% 80% at 50% 0%, ${tint(bgTo, 'hi')} 0%, ${tint(bgFrom)} 70%)` }}
       >
         {/* decoration + shine, clipped to the card */}
         <div aria-hidden className="card-shine pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]">
           <div
             className="absolute left-1/2 top-0 aspect-square w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25"
-            style={{ background: ring }}
+            style={{ background: tint(ring, 'hi') }}
           />
           <div
             className="absolute left-1/2 top-0 aspect-square w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-30"
-            style={{ background: ring }}
+            style={{ background: tint(ring, 'hi') }}
           />
         </div>
 

@@ -45,8 +45,8 @@ html {
 }
 
 body {
-  background: #0c0c0c;
-  color: #fff;
+  background: rgb(var(--surface));
+  color: rgb(var(--fg));
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -58,23 +58,23 @@ body {
 
 @layer components {
   .glass {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgb(var(--fg) / 0.1);
+    border: 1px solid rgb(var(--fg) / 0.2);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
   }
 
-  /* Scrolled navbar: neutral dark glass, so it sits well over every flavour colour and the dark sections. */
+  /* Scrolled navbar: glass in the page surface colour, so it reads over every flavour colour and section. */
   .nav-capsule {
-    background: rgba(12, 12, 12, 0.72);
+    background: rgb(var(--surface) / 0.72);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
     backdrop-filter: blur(18px) saturate(160%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px -16px rgba(0, 0, 0, 0.55);
+    box-shadow: inset 0 1px 0 rgb(var(--fg) / 0.06), 0 18px 40px -16px rgba(0, 0, 0, var(--shadow-a, 0.55));
   }
 
   .text-outline {
     color: transparent;
-    -webkit-text-stroke: 1.5px #fff;
+    -webkit-text-stroke: 1.5px rgb(var(--fg));
   }
 
   @media (min-width: 768px) {
@@ -107,7 +107,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid rgb(var(--fg));
   outline-offset: 3px;
 }
 
@@ -245,13 +245,13 @@ body {
   /* Hairline outline for the big side index: lighter than the UI outline, reads as print, not a button. */
   .hero-counter {
     -webkit-text-stroke-width: 1.25px;
-    -webkit-text-stroke-color: rgba(255, 255, 255, 0.85);
+    -webkit-text-stroke-color: rgb(var(--fg) / 0.85);
   }
 }
 /* Footer wordmark: hairline outline that fades into the floor. */
 .footer-wordmark {
   color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
+  -webkit-text-stroke: 1px rgb(var(--fg) / 0.2);
   -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 95%);
   mask-image: linear-gradient(180deg, #000 30%, transparent 95%);
 }
@@ -264,3 +264,202 @@ body {
   100% { transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) { .badge-pop { animation: none; } }
+
+/* ============================================================
+   Themes: two independent switches on <html> (ThemeToggle, lib/theme.ts)
+     data-theme = vivid (default) | pro       → the style
+     data-mode  = dark  (default) | light     → the brightness
+   Colours are RGB channel triplets so Tailwind opacity modifiers work
+   (tailwind.config.ts maps `white` → --fg, `neutral-900` → --fg-inv, `surface-*`).
+   ============================================================ */
+:root {
+  --font-display: var(--font-anton);
+  /* How much of a flavour colour survives in theme-aware colours (100% = untouched). */
+  --tint-lo: 100%;
+  --tint-hi: 100%;
+  --tint-base: #121110;
+
+  /* Dark mode (default) */
+  --fg: 255 255 255;
+  --fg-inv: 23 23 23;
+  --surface: 12 12 12;
+  --surface-2: 16 16 16;
+  --surface-3: 8 8 8;
+  --surface-4: 18 18 18;
+  --shadow-a: 0.55;
+  --vignette: 0.38;
+  color-scheme: dark;
+}
+
+/* Light mode: warm paper surfaces, near-black ink. */
+[data-mode='light'] {
+  --fg: 24 22 20;
+  --fg-inv: 255 255 255;
+  --surface: 247 244 239;
+  --surface-2: 240 236 229;
+  --surface-3: 234 229 221;
+  --surface-4: 252 250 247;
+  --shadow-a: 0.18;
+  color-scheme: light;
+}
+
+/*
+ * Areas painted in a flavour's full colour (hero, flavour cards, story panel, flavour page, mobile menu)
+ * keep white text in light mode, and the admin panel is always dark. In the professional theme those
+ * areas are muted into the page surface instead, so they follow the mode like everything else.
+ */
+[data-mode='light']:not([data-theme='pro']) .on-color,
+[data-mode='light'] .force-dark {
+  --fg: 255 255 255;
+  --fg-inv: 23 23 23;
+  --surface: 12 12 12;
+  --surface-2: 16 16 16;
+  --surface-3: 8 8 8;
+  --surface-4: 18 18 18;
+  --shadow-a: 0.55;
+  color: rgb(var(--fg));
+  color-scheme: dark;
+}
+
+/* Status colours were picked for dark backgrounds; deeper versions for light ones. */
+[data-mode='light'] .text-\[\#FFB4AB\],
+[data-mode='light'] .text-\[\#FF8A80\],
+[data-mode='light'] .text-\[\#FF4A1C\] { color: #b3261e; }
+[data-mode='light'] .text-\[\#7CF0B5\],
+[data-mode='light'] .text-\[\#3FD99A\] { color: #0f7a4a; }
+[data-mode='light'] .text-\[\#FFC233\],
+[data-mode='light'] .text-\[\#FFD873\] { color: #8a5a00; }
+[data-mode='light']:not([data-theme='pro']) .on-color .text-\[\#FFB4AB\] { color: #ffb4ab; }
+
+/* Theme toggles: show the icon for the option you would switch to. */
+.theme-icon-vivid { display: inline-flex; }
+.theme-icon-pro { display: none; }
+[data-theme='pro'] .theme-icon-vivid { display: none; }
+[data-theme='pro'] .theme-icon-pro { display: inline-flex; }
+.mode-icon-dark { display: inline-flex; }
+.mode-icon-light { display: none; }
+[data-mode='light'] .mode-icon-dark { display: none; }
+[data-mode='light'] .mode-icon-light { display: inline-flex; }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---------- Professional: warm black, champagne, serif, no noise ---------- */
+[data-theme='pro'] {
+  --tint-lo: 9%;
+  --tint-hi: 15%;
+  --ring-light: 98.5%;
+  --ring-rim: 0.35;
+  --tint-base: #121110;
+  --theme-accent: #c9a96a;
+  --theme-on-accent: #17140f;
+  --theme-text: #f3eee4;
+  --font-display: var(--font-fraunces), Georgia, 'Times New Roman', serif;
+  /* Warm blacks and an ivory ink. */
+  --fg: 236 230 218;
+  --surface: 14 13 12;
+  --surface-2: 19 18 16;
+  --surface-3: 11 10 9;
+  --surface-4: 22 20 18;
+}
+
+/* Professional + light: ivory paper, ink type, deeper brass accent. */
+[data-theme='pro'][data-mode='light'] {
+  --tint-lo: 10%;
+  --tint-hi: 18%;
+  --tint-base: #f4efe6;
+  --ring-light: 100%;
+  --ring-rim: 0.6;
+  --vignette: 0.1;
+  --theme-accent: #9c7a3c;
+  --theme-on-accent: #ffffff;
+  --theme-text: #1c1915;
+  --fg: 28 25 21;
+  --fg-inv: 250 247 241;
+  --surface: 248 244 237;
+  --surface-2: 242 237 228;
+  --surface-3: 236 230 219;
+  --surface-4: 252 250 246;
+}
+
+[data-theme='pro'] ::selection {
+  background: var(--theme-accent);
+  color: var(--theme-on-accent);
+}
+
+/* Serif display in sentence case: editorial instead of poster capitals. */
+[data-theme='pro'] .font-display {
+  text-transform: none;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 144;
+}
+
+[data-theme='pro'] .hero-title {
+  filter: none;
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='pro'] .text-outline,
+[data-theme='pro'] .hero-counter {
+  -webkit-text-stroke-width: 1px;
+  -webkit-text-stroke-color: rgb(var(--fg) / 0.35);
+}
+
+/* Small caps-style eyebrows: wider tracking, lighter weight. */
+[data-theme='pro'] .tracking-\[0\.3em\],
+[data-theme='pro'] .tracking-\[0\.32em\],
+[data-theme='pro'] .tracking-\[0\.25em\] {
+  letter-spacing: 0.38em;
+  font-weight: 500;
+}
+
+/* Decorative noise off: floating chips, grain, sheen, card shine. */
+[data-theme='pro'] .floating-chips,
+[data-theme='pro'] .grain,
+[data-theme='pro'] .packet-sheen {
+  display: none;
+}
+
+[data-theme='pro'] .card-shine::after {
+  content: none;
+}
+
+/* Quieter glow behind the hero packet; neighbours recede further (GSAP owns their opacity). */
+[data-theme='pro'] .packet[data-active='true'] .packet-glow {
+  opacity: 0.35;
+}
+
+[data-theme='pro'] .packet:not([data-active='true']) {
+  filter: blur(2px) brightness(0.6);
+}
+
+[data-theme='pro'] .packet:not([data-active='true']):hover,
+[data-theme='pro'] .packet:not([data-active='true']):focus-visible {
+  filter: none;
+}
+
+/* Glass navbar with a hairline champagne edge. */
+[data-theme='pro'] .nav-capsule {
+  background: rgb(var(--surface) / 0.78);
+  box-shadow: inset 0 0 0 1px rgba(201, 169, 106, 0.18), 0 18px 40px -16px rgba(0, 0, 0, 0.6);
+}
+
+/* Professional + light: no dark shadow under the serif title; side packets fade toward paper, not black. */
+[data-theme='pro'][data-mode='light'] .hero-title {
+  text-shadow: none;
+}
+
+[data-theme='pro'][data-mode='light'] .packet:not([data-active='true']) {
+  filter: blur(2px) saturate(0.7);
+}
+
+[data-theme='pro'][data-mode='light'] .packet:not([data-active='true']):hover,
+[data-theme='pro'][data-mode='light'] .packet:not([data-active='true']):focus-visible {
+  filter: none;
+}

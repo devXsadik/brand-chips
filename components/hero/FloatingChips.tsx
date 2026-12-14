@@ -119,7 +119,7 @@ export default function FloatingChips({ flavour, index, bp, reduced }: Props) {
   }, [index]);
 
   return (
-    <div ref={rootRef} aria-hidden className="pointer-events-none absolute inset-0 z-10">
+    <div ref={rootRef} aria-hidden className="floating-chips pointer-events-none absolute inset-0 z-10">
       {CHIPS.map((c) => (
         <div
           key={c.i}

@@ -59,7 +59,7 @@ export default function Perks() {
   }, [reduced]);
 
   return (
-    <section ref={rootRef} aria-labelledby="perks-title" className="bg-[#0c0c0c] px-4 py-20 md:px-8 md:py-28">
+    <section ref={rootRef} aria-labelledby="perks-title" className="bg-surface px-4 py-20 md:px-8 md:py-28">
       <div className="mx-auto max-w-[1400px]">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>

@@ -16,7 +16,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: { or
   const cod = order?.paymentMethod === 'COD';
 
   return (
-    <main id="main" className="grid min-h-[80vh] place-items-center bg-[#0c0c0c] px-4 pb-24 pt-28">
+    <main id="main" className="grid min-h-[80vh] place-items-center bg-surface px-4 pb-24 pt-28">
       {ok && <ClearCart />}
       <div className="w-full max-w-lg rounded-3xl bg-white/5 p-8 text-center">
         <CheckCircle2 size={48} className="mx-auto text-[#3FD99A]" aria-hidden />

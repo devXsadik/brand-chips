@@ -9,6 +9,7 @@ import { useUI } from '@/store/ui';
 import { cn } from '@/lib/text';
 import { gsap } from '@/lib/gsap';
 import { CART_BUMP, type CartBumpDetail } from '@/lib/cartFx';
+import ThemeToggle, { ModeToggle } from '@/components/ui/ThemeToggle';
 import Logo from './Logo';
 import MobileMenu from './MobileMenu';
 import { NAV_LINKS } from './nav-links';
@@ -105,11 +106,19 @@ export default function Navbar() {
   }, []);
 
   const show = !hidden || menuOpen || cartOpen;
+  // At the top of the home and flavour pages the bar floats over a full-colour hero: keep white text
+  // there in light mode too. Scrolled, it becomes a capsule in the page's own surface colour.
+  const overHero = !scrolled && (pathname === '/' || pathname.startsWith('/flavours/'));
 
   return (
     <>
       <header
-        className={cn('fixed inset-x-0 top-0 z-50 transition-transform duration-500', EASE, !show && '-translate-y-[130%]')}
+        className={cn(
+          'fixed inset-x-0 top-0 z-50 transition-transform duration-500',
+          EASE,
+          overHero && 'on-color',
+          !show && '-translate-y-[130%]',
+        )}
         // Keyboard users tabbing into the header always see it.
         onFocusCapture={() => setHidden(false)}
       >
@@ -163,6 +172,8 @@ export default function Navbar() {
             </ul>
 
             <div className="flex items-center gap-1 md:gap-2">
+              <ModeToggle />
+              <ThemeToggle />
               <button
                 ref={bagRef}
                 type="button"

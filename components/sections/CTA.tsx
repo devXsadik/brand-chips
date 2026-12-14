@@ -8,6 +8,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import PacketArt from '@/components/ui/PacketArt';
 import { GRAIN } from '@/components/hero/SunburstBackground';
 import { formatBDT } from '@/lib/format';
+import { tint } from '@/lib/theme';
 import { BUNDLE_MIN_QTY, BUNDLE_PERCENT, FREE_DELIVERY_FROM } from '@/lib/pricing';
 
 export default function CTA({ left, right }: { left: Flavour; right: Flavour }) {
@@ -34,17 +35,17 @@ export default function CTA({ left, right }: { left: Flavour; right: Flavour }) 
   }, [reduced]);
 
   return (
-    <section ref={rootRef} aria-labelledby="cta-title" className="bg-[#0c0c0c] px-4 pb-20 md:px-8 md:pb-28">
-      <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[40px] border border-white/10 bg-[#121212] px-6 pb-16 pt-20 text-center md:py-28">
+    <section ref={rootRef} aria-labelledby="cta-title" className="bg-surface px-4 pb-20 md:px-8 md:pb-28">
+      <div className="relative mx-auto max-w-[1400px] overflow-hidden rounded-[40px] border border-white/10 bg-surface-4 px-6 pb-16 pt-20 text-center md:py-28">
         {/* Colour comes from the flavour packets: deep glows, never a pale wash behind white text. */}
         <div
           aria-hidden
           className="absolute inset-0"
           style={{
-            background: `radial-gradient(60% 90% at 0% 60%, ${left.colors.bgFrom}cc 0%, transparent 70%), radial-gradient(60% 90% at 100% 40%, ${right.colors.bgFrom}cc 0%, transparent 70%)`,
+            background: `radial-gradient(60% 90% at 0% 60%, color-mix(in oklab, ${tint(left.colors.bgFrom)} 80%, transparent) 0%, transparent 70%), radial-gradient(60% 90% at 100% 40%, color-mix(in oklab, ${tint(right.colors.bgFrom)} 80%, transparent) 0%, transparent 70%)`,
           }}
         />
-        <div aria-hidden className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: GRAIN }} />
+        <div aria-hidden className="grain absolute inset-0 opacity-[0.05]" style={{ backgroundImage: GRAIN }} />
         <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]" />
         <div aria-hidden className="absolute left-1/2 top-1/2 aspect-square w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]" />
 
